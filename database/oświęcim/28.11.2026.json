@@ -1,0 +1,21 @@
+{
+  "location": "Oświęcim",
+  "date": "28.11.2026",
+  "revenue": 668,
+  "cardRevenue": 301,
+  "glovoRevenue": 148,
+  "employees": {
+    "sebastian.mąsior": "12:00,21:00"
+  },
+  "products": {
+    "Boczek": 1,
+    "Frytura": 1,
+    "Bułki": 25,
+    "Sos: Czosnek": 1,
+    "Torby: Małe": 1,
+    "Serwetki": 1,
+    "Zielony papier": 1,
+    "Worki na śmieci 120L": 1,
+    "Drobne: 10,20": 1
+  }
+}

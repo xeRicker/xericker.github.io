@@ -1,0 +1,28 @@
+{
+  "location": "Oświęcim",
+  "date": "29.11.2026",
+  "revenue": 1272,
+  "cardRevenue": 339,
+  "glovoRevenue": 650,
+  "employees": {
+    "kacper.jarnot": "14:00,20:00"
+  },
+  "products": {
+    "Mięso: Małe": 1,
+    "Mięso: Duże": 1,
+    "Boczek": 1,
+    "Sałata": 1,
+    "Ogórki": 2,
+    "Pomidory": 1,
+    "Majonez": 1,
+    "Bułki": 0,
+    "Cebula prażona": 1,
+    "Sos: Czosnek": 1,
+    "Zbój: Czosnek": 1,
+    "Zbój: Pieprz": 1,
+    "Zbój: Cytryna": 1,
+    "Torby: Małe": 1,
+    "Folia": 1,
+    "Drobne: 10,20": 1
+  }
+}

@@ -1,7 +1,8 @@
 import { escapeHtml, formatMoney, renderMaterialIcon } from '../utils.js';
 import { cardClass } from './components/Card.js';
-import { resolveEmployee } from '../services/employees.js';
+import { resolveEmployee } from '../services/employees.js?v=169';
 import { formatPaymentDate, getPaymentKindLabel } from '../services/payments.js?v=103';
+import { buildPayrollReminderHtml } from './payrollReminder.js?v=1';
 
 const LOCATION_COLOR_TOKENS = [
     '--app-chart-1',
@@ -505,9 +506,10 @@ class AdminRender {
         `;
     }
 
-    renderPaymentsReminder(container, { summary, upcoming, revenueTotal, itemCount }) {
+    renderPaymentsReminder(container, { summary, upcoming, revenueTotal, itemCount, payrollSummaries = [] }) {
         if (!container) return;
         const heading = `<h3>${renderMaterialIcon('receipt_long')} Opłaty</h3>`;
+        const payrollHtml = buildPayrollReminderHtml(payrollSummaries);
         const more = '<button class="btn-back payments-reminder__more" type="button" data-open-payments>Zobacz wszystkie</button>';
         const hasItems = itemCount > 0 || summary.openCount > 0 || summary.paidThisMonth > 0;
 
@@ -515,6 +517,7 @@ class AdminRender {
             container.innerHTML = `
                 <div class="${cardClass('chart-card payments-reminder payments-reminder--positive')}">
                     <div class="section-heading">${heading}</div>
+                    ${payrollHtml}
                     <div class="payments-reminder__state payments-reminder__state--ok">${renderMaterialIcon('task_alt')} Brak zobowiązań — wszystko pod kontrolą.</div>
                     <button class="btn-back payments-reminder__more" type="button" data-open-payments>Dodaj opłatę</button>
                 </div>
@@ -527,6 +530,7 @@ class AdminRender {
             container.innerHTML = `
                 <div class="${cardClass('chart-card payments-reminder payments-reminder--positive')}">
                     <div class="section-heading">${heading}<p>Wszystkie zobowiązania rozliczone.</p></div>
+                    ${payrollHtml}
                     <div class="payments-reminder__state payments-reminder__state--ok">${renderMaterialIcon('task_alt')} Wszystko zapłacone — brak otwartych zobowiązań.${escapeHtml(paidText)}</div>
                     ${more}
                 </div>
@@ -555,6 +559,7 @@ class AdminRender {
         container.innerHTML = `
             <div class="${cardClass('chart-card payments-reminder')}">
                 <div class="section-heading">${openHeading}<p>${escapeHtml(shareText)}</p></div>
+                ${payrollHtml}
                 <div class="payments-reminder__grid">
                     ${this.buildReminderTile('Przeterminowane', summary.overdueAmount, `${summary.overdueCount} ${plural(summary.overdueCount, 'pozycja', 'pozycje', 'pozycji')}`, 'is-negative')}
                     ${this.buildReminderTile('Do 7 dni', summary.dueSoonAmount, `${summary.dueSoonCount} ${plural(summary.dueSoonCount, 'pozycja', 'pozycje', 'pozycji')}`, 'is-watch')}

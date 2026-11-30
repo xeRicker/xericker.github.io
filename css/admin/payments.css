@@ -23,6 +23,16 @@
 .section-heading h3 .material-symbols-rounded.is-alert { color: var(--danger-color); }
 .payments-reminder__empty { color: var(--text-muted); font-size: 12px; }
 .payments-reminder__more { justify-self: start; }
+.payroll-reminder { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color); }
+.payroll-reminder__list { display: grid; gap: 8px; }
+.payroll-reminder__row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 16px; align-items: center; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--surface-raised); }
+.payroll-reminder__person { display: grid; gap: 2px; min-width: 0; }
+.payroll-reminder__amount { color: var(--text-primary); font: 700 15px var(--font-heading); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.payroll-reminder__due { display: grid; gap: 2px; text-align: right; white-space: nowrap; }
+.payroll-reminder__due .cell-primary { font-weight: 700; }
+.payroll-reminder__due.is-negative .cell-primary { color: var(--danger-color); }
+.payroll-reminder__due.is-watch .cell-primary { color: var(--glovo-color); }
+.payroll-reminder__due.is-muted .cell-primary { color: var(--text-muted); }
 .payments-reminder__state { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); font-size: 14px; }
 .payments-reminder__state .material-symbols-rounded { font-size: var(--icon-size); }
 .payments-reminder__state--ok { color: var(--success-color); border-color: color-mix(in srgb, var(--success-color) 38%, var(--border-color)); background: var(--app-success-bg); }
@@ -93,4 +103,6 @@
     .payments-toolbar { grid-template-columns: 1fr; }
     .payments-field--wide,
     .payments-dialog__field--wide { grid-column: span 1; }
+    .payroll-reminder__row { grid-template-columns: 1fr auto; }
+    .payroll-reminder__due { grid-column: 1 / -1; text-align: left; }
 }

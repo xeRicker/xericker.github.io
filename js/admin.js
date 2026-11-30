@@ -1,7 +1,7 @@
 import { apiService } from './services/api.js?v=173';
 import { analytics } from './services/analytics.js?v=3';
 import { reportDateToIso } from './services/reportDates.js';
-import { adminRender } from './ui/adminRender.js?v=180';
+import { adminRender } from './ui/adminRender.js?v=181';
 import { adminProducts } from './ui/adminProducts.js?v=171';
 import { createAdminListsPage } from './ui/adminLists.js?v=168';
 import { setupPayrollCalculator } from './ui/payrollCalculator.js?v=168';
@@ -16,6 +16,7 @@ import { adminMarketing } from './ui/adminMarketing.js?v=5';
 import { uiShared } from './ui/shared.js?v=3';
 import { createLocationResolver, loadLocationCatalog } from './services/locations.js?v=169';
 import { getPaymentViews, getUpcomingPayments, summarizePayments } from './services/payments.js?v=103';
+import { buildPayrollSummaries } from './services/payroll.js?v=1';
 import { clearAdminAccess, hasValidAdminAccess, isAdminLogoutRequested, requestAdminAccess, saveAdminAccess } from './services/adminAccess.js?v=102';
 
 const DEFAULT_DATA_MONTHS = 1;
@@ -739,12 +740,14 @@ function renderPaymentsReminder() {
     const summary = summarizePayments(views, reference, allViews);
     const upcoming = getUpcomingPayments(views, 14).slice(0, 5);
     const revenueTotal = currentViewData.reduce((sum, day) => sum + day.total, 0);
+    const payrollSummaries = buildPayrollSummaries(employeeCatalog, statsData, reference);
 
     adminRender.renderPaymentsReminder(container, {
         summary,
         upcoming,
         revenueTotal,
-        itemCount: paymentsCatalog.items.length
+        itemCount: paymentsCatalog.items.length,
+        payrollSummaries
     });
     container.querySelector('[data-open-payments]')?.addEventListener('click', () => switchAdminPage('payments'));
 }

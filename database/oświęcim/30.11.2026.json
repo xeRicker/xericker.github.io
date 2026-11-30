@@ -1,0 +1,28 @@
+{
+  "location": "Oświęcim",
+  "date": "30.11.2026",
+  "revenue": 1045,
+  "cardRevenue": 337,
+  "glovoRevenue": 503,
+  "employees": {
+    "sebastian.mąsior": "12:00,21:00"
+  },
+  "products": {
+    "Drwal: Ser": 1,
+    "Mięso: Małe": 1,
+    "Mięso: Duże": 1,
+    "Boczek": 2,
+    "Sałata": 1,
+    "Ogórki": 2,
+    "Pomidory": 1,
+    "Cheddar": 1,
+    "Frytki": 3,
+    "Stripsy": 2,
+    "Krążki": 1,
+    "Bułki": 5,
+    "Cebula prażona": 1,
+    "Torby: Małe": 1,
+    "Szmaty": 1,
+    "Zielony papier": 1
+  }
+}

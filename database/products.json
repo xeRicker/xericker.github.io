@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T08:49:47.991Z",
+  "updatedAt": "2026-11-30T08:51:10.241Z",
   "categories": [
     {
       "id": "category-mx30wcuh-iunzlv",
@@ -11,6 +11,12 @@
         {
           "id": "product-mx3113pk-bxwd11",
           "name": "Drwal: Ser",
+          "type": "toggle",
+          "enabled": true
+        },
+        {
+          "id": "product-mx312cwt-ldb3dy",
+          "name": "Drwal: Żurawina",
           "type": "toggle",
           "enabled": true
         }

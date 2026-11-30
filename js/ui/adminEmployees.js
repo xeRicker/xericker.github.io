@@ -5,7 +5,7 @@ import { normalizePayroll } from '../services/payroll.js?v=1';
 import { escapeHtml, formatMoney, renderMaterialIcon } from '../utils.js';
 import { dialogService, enhanceCustomControls } from './components/customControls.js?v=174';
 import { noticeService } from './components/notice.js?v=103';
-import { openPayrollEditDialog } from './components/payrollEditDialog.js?v=1';
+import { openPayrollEditDialog } from './components/payrollEditDialog.js?v=2';
 
 function formatPayrollLabel(payroll) {
     if (!payroll.enabled) return 'Wypłata wyłączona';

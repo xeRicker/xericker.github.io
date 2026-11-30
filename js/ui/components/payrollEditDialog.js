@@ -87,6 +87,7 @@ export function openPayrollEditDialog(employee) {
         };
         const onKeydown = event => {
             if (event.key !== 'Escape') return;
+            if (document.getElementById('customDialogLayer')?.classList.contains('is-visible')) return;
             event.preventDefault();
             close(null);
         };

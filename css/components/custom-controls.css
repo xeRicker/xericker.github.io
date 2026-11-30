@@ -334,6 +334,10 @@
     background: color-mix(in srgb, var(--bg-color) 78%, transparent);
 }
 
+#customDialogLayer {
+    z-index: 100001;
+}
+
 .custom-dialog-layer.is-visible {
     display: grid;
 }

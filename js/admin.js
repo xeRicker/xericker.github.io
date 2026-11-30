@@ -9,7 +9,7 @@ import { escapeHtml, isLocalhost, renderMaterialIcon } from './utils.js';
 import { dialogService, enhanceCustomControls, refreshCustomControls } from './ui/components/customControls.js?v=174';
 import { getActiveProductCatalog, loadProductCatalog } from './services/products.js?v=163';
 import { getEmployeeDisplayName, isEmployeeVisible, loadEmployeeCatalog } from './services/employees.js?v=169';
-import { adminEmployees } from './ui/adminEmployees.js?v=174';
+import { adminEmployees } from './ui/adminEmployees.js?v=175';
 import { adminLocations } from './ui/adminLocations.js?v=176';
 import { adminPayments } from './ui/adminPayments.js?v=107';
 import { adminMarketing } from './ui/adminMarketing.js?v=5';

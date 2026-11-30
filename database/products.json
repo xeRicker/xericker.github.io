@@ -1,24 +1,31 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-03T23:28:51.878Z",
+  "updatedAt": "2026-11-30T08:46:56.922Z",
   "categories": [
+    {
+      "id": "category-mx30wcuh-iunzlv",
+      "name": "⭐",
+      "icon": "inventory_2",
+      "enabled": true,
+      "items": []
+    },
     {
       "id": "category-muwhm6ib-tfocg8",
       "name": "⭐",
       "icon": "sell",
-      "enabled": true,
+      "enabled": false,
       "items": [
         {
           "id": "product-muwhn127-4cj9de",
           "name": "Cheeser: Ser",
           "type": "quantity",
-          "enabled": false
+          "enabled": true
         },
         {
           "id": "product-muwz7kps-h99qp6",
           "name": "Cheeser: Bułki",
           "type": "quantity",
-          "enabled": false
+          "enabled": true
         }
       ]
     },

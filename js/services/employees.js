@@ -1,4 +1,5 @@
 import { apiService } from './api.js?v=173';
+import { normalizePayroll } from './payroll.js?v=1';
 
 export const DEFAULT_EMPLOYEES = [
     ['pawel.komendera', 'Paweł', 'Komendera'],
@@ -27,7 +28,8 @@ export function normalizeEmployeeCatalog(input) {
                 lastName,
                 shortName: employee.shortName || `${firstName} ${lastName.charAt(0)}.`,
                 enabled: employee.enabled !== false,
-                order: Number.isFinite(employee.order) ? employee.order : index
+                order: Number.isFinite(employee.order) ? employee.order : index,
+                payroll: normalizePayroll(employee.payroll)
             };
         }).filter(employee => employee.id && employee.firstName && employee.lastName)
     };

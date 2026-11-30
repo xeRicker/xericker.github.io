@@ -1,0 +1,22 @@
+{
+  "location": "Osiek",
+  "date": "30.11.2026",
+  "revenue": 488,
+  "cardRevenue": 125,
+  "glovoRevenue": 0,
+  "employees": {
+    "pawel.komendera": "14:00,20:00"
+  },
+  "products": {
+    "Drwal: Ser": 1,
+    "Mięso: Duże": 1,
+    "Boczek": 1,
+    "Sałata": 1,
+    "Ogórki": 2,
+    "Majonez": 1,
+    "Frytki": 1,
+    "Placki": 1,
+    "Bułki": 17,
+    "Drobne: 10,20": 1
+  }
+}

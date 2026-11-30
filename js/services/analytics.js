@@ -24,7 +24,8 @@ class AnalyticsService {
                     glovoNetTotal: 0,
                     cashDeskTotal: 0,
                     locations: {},
-                    rawReports: []
+                    rawReports: [],
+                    hasRevenueData: false
                 });
             }
             const entry = map.get(r.date);
@@ -47,11 +48,16 @@ class AnalyticsService {
                     glovo: 0,
                     glovoNet: 0,
                     cashDesk: 0,
-                    reports: []
+                    reports: [],
+                    hasRevenueData: false
                 };
             }
 
             const locationEntry = entry.locations[r.location];
+            if (r.revenue != null || r.revenueGross != null) {
+                entry.hasRevenueData = true;
+                locationEntry.hasRevenueData = true;
+            }
             locationEntry.total += rev;
             locationEntry.card += card;
             locationEntry.cash += cash;
@@ -113,7 +119,7 @@ class AnalyticsService {
 
     getRollingAverage(data, windowSize = 31) {
         const days = [...data]
-            .filter(day => day.dateObj)
+            .filter(day => day.dateObj && day.hasRevenueData !== false)
             .sort((left, right) => right.timestamp - left.timestamp)
             .slice(0, windowSize);
         if (!days.length) return null;
@@ -131,7 +137,9 @@ class AnalyticsService {
     }
 
     getRecentTrend(data, windowSize = 7) {
-        const days = [...data].sort((left, right) => left.timestamp - right.timestamp);
+        const days = [...data]
+            .filter(day => day.hasRevenueData !== false)
+            .sort((left, right) => left.timestamp - right.timestamp);
         if (days.length < windowSize * 2) return null;
 
         const recent = this.getAverageDay(days.slice(-windowSize));

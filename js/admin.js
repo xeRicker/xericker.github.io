@@ -74,7 +74,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         productCatalog = getActiveProductCatalog(await loadProductCatalog());
         employeeCatalog = await loadEmployeeCatalog();
         locationCatalog = await loadLocationCatalog();
-        uiShared.renderCatalogStatus(apiService.takeReadFailures());
         locationResolver = createLocationResolver(locationCatalog);
 
         sourceData = rawData;
@@ -101,6 +100,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         await adminPayments.init(document.getElementById('adminPaymentsPage'));
         paymentsCatalog = adminPayments.getCatalog();
         await adminMarketing.init(document.getElementById('adminMarketingPage'));
+        uiShared.renderCatalogStatus(apiService.takeReadFailures());
         adminListsPage = createAdminListsPage({
             getAllData: () => allData,
             getProductCatalog: () => productCatalog,
@@ -729,8 +729,10 @@ function renderPaymentsReminder() {
         return;
     }
 
-    const views = getPaymentViews(paymentsCatalog);
-    const summary = summarizePayments(views);
+    const reference = new Date();
+    const allViews = getPaymentViews(paymentsCatalog, { includeArchived: true }, reference);
+    const views = allViews.filter(view => !view.archived);
+    const summary = summarizePayments(views, reference, allViews);
     const upcoming = getUpcomingPayments(views, 14).slice(0, 5);
     const revenueTotal = currentViewData.reduce((sum, day) => sum + day.total, 0);
 
@@ -767,28 +769,31 @@ function buildWeekSummaries() {
     today.setHours(0, 0, 0, 0);
 
     const weeks = currentWeeks.map((days, index) => {
-        const total = days.reduce((sum, day) => sum + getWeekMetric(day), 0);
+        const revenueDays = days.filter(day => day.hasRevenueData !== false);
+        const total = revenueDays.reduce((sum, day) => sum + getWeekMetric(day), 0);
         return {
             key: String(index),
             index,
-            days: days.length,
+            days: revenueDays.length,
             total,
-            averageDay: days.length ? total / days.length : 0,
+            averageDay: revenueDays.length ? total / revenueDays.length : 0,
             start: days[0]?.dateStr.slice(0, 5) || '',
             end: days[days.length - 1]?.dateStr.slice(0, 5) || '',
-            isCurrent: days.some(day => day.dateObj.getTime() === today.getTime())
+            isCurrent: days.some(day => day.dateObj.getTime() === today.getTime()),
+            hasRevenue: revenueDays.length > 0
         };
     });
 
     weeks.forEach((week, index) => {
         const previous = weeks[index - 1];
-        week.deltaPercent = previous && previous.averageDay
+        week.deltaPercent = previous && previous.hasRevenue && previous.averageDay && week.hasRevenue
             ? ((week.averageDay - previous.averageDay) / previous.averageDay) * 100
             : null;
     });
 
-    const comparable = weeks.filter(week => week.days >= 5);
-    const pool = comparable.length ? comparable : weeks;
+    const revenueWeeks = weeks.filter(week => week.hasRevenue);
+    const comparable = revenueWeeks.filter(week => week.days >= 5);
+    const pool = comparable.length ? comparable : revenueWeeks;
     const best = pool.reduce((leader, week) => (!leader || week.averageDay > leader.averageDay ? week : leader), null);
     if (best && weeks.length > 1) best.isBest = true;
 
@@ -798,7 +803,7 @@ function buildWeekSummaries() {
         if (worst !== best) worst.isWorst = true;
     }
 
-    const topRevenue = weeks.reduce((leader, week) => (!leader || week.total > leader.total ? week : leader), null);
+    const topRevenue = revenueWeeks.reduce((leader, week) => (!leader || week.total > leader.total ? week : leader), null);
     if (topRevenue && topRevenue.total > 0 && weeks.length > 1) topRevenue.isTopRevenue = true;
 
     return weeks;
@@ -827,17 +832,29 @@ function updateChart() {
 }
 
 function getChartData() {
-    if (!isCustomRangeReady()) return currentViewData;
-    return currentViewData.filter(day => {
-        const iso = reportDateToIso(day.dateStr);
-        return iso >= customRange.from && iso <= customRange.to;
-    });
+    const data = !isCustomRangeReady()
+        ? currentViewData
+        : currentViewData.filter(day => {
+            const iso = reportDateToIso(day.dateStr);
+            return iso >= customRange.from && iso <= customRange.to;
+        });
+    return data.filter(day => day.hasRevenueData !== false);
 }
 
 function renderHeatmapSection(data, monthValue) {
     const container = document.getElementById('heatmapContainer');
     const pager = document.getElementById('heatmapPager');
     if (!container) return;
+
+    data = data.filter(day => day.hasRevenueData !== false);
+    if (!data.length) {
+        container.innerHTML = '';
+        if (pager) {
+            pager.hidden = true;
+            pager.innerHTML = '';
+        }
+        return;
+    }
 
     if (monthValue !== 'all' && monthValue !== 'custom') {
         heatmapPage = 0;
@@ -906,7 +923,8 @@ function getActiveWeekData() {
 }
 
 function renderRevenueTable() {
-    const sorted = [...currentViewData].sort((a, b) => compareRevenueRows(a, b, revenueSort));
+    const revenueData = currentViewData.filter(day => day.hasRevenueData !== false);
+    const sorted = [...revenueData].sort((a, b) => compareRevenueRows(a, b, revenueSort));
     const pager = document.getElementById('revenueTablePager');
     const monthValue = document.getElementById('monthFilter')?.value || '';
     const isPaged = monthValue === 'all' || monthValue === 'custom';

@@ -74,7 +74,9 @@ class AdminPayments {
     }
 
     render() {
-        const summary = summarizePayments(getPaymentViews(this.catalog));
+        const reference = new Date();
+        const allViews = getPaymentViews(this.catalog, { includeArchived: true }, reference);
+        const summary = summarizePayments(allViews.filter(view => !view.archived), reference, allViews);
         this.container.innerHTML = `
             <div class="admin-products-head">
                 <div class="section-heading">
@@ -271,24 +273,22 @@ class AdminPayments {
             return dialogService.warning('Podaj nazwę, kwotę i termin zobowiązania.', 'Uzupełnij opłatę');
         }
 
-        if (action === 'add-payment') {
-            this.catalog.items.push({
-                id: createPaymentId('item'),
-                title,
-                kind: String(data.get('kind') || 'inne'),
-                contractor: String(data.get('contractor') || '').trim(),
-                amountTotal,
-                dueDate,
-                recurrence: String(data.get('recurrence') || 'one-time'),
-                note: String(data.get('note') || '').trim(),
-                archived: false,
-                createdAt: new Date().toISOString(),
-                order: this.catalog.items.length,
-                payments: []
-            });
-            this.markDirty();
-            this.render();
-        }
+        this.catalog.items.push({
+            id: createPaymentId('item'),
+            title,
+            kind: String(data.get('kind') || 'inne'),
+            contractor: String(data.get('contractor') || '').trim(),
+            amountTotal,
+            dueDate,
+            recurrence: String(data.get('recurrence') || 'one-time'),
+            note: String(data.get('note') || '').trim(),
+            archived: false,
+            createdAt: new Date().toISOString(),
+            order: this.catalog.items.length,
+            payments: []
+        });
+        this.markDirty();
+        this.render();
     }
 
     async handleClick(event) {

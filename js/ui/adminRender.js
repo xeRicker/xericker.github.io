@@ -157,7 +157,10 @@ class AdminRender {
         return locations.map((location, index) => ({
             label: this.buildDatasetLabel(location, options),
             locationKey: location,
-            data: sorted.map(day => this.getMetricValue(day.locations?.[location], options.viewMode)),
+            data: sorted.map(day => {
+                const locationEntry = day.locations?.[location];
+                return locationEntry?.hasRevenueData === false ? null : this.getMetricValue(locationEntry, options.viewMode);
+            }),
             backgroundColor: locationColors[index % locationColors.length],
             borderColor: locationColors[index % locationColors.length],
             borderWidth: 2,
@@ -248,7 +251,7 @@ class AdminRender {
             const dateStr = `${String(dayNumber).padStart(2, '0')}.${String(month).padStart(2, '0')}.${year}`;
             const entry = dataMap.get(dateStr);
 
-            if (!entry) {
+            if (!entry || entry.hasRevenueData === false) {
                 const emptyCell = document.createElement('div');
                 emptyCell.className = 'heatmap-cell heatmap-empty';
                 emptyCell.innerHTML = `<span class="heatmap-date">${dayNumber}</span>`;
@@ -307,22 +310,23 @@ class AdminRender {
     }
 
     renderSummary(container, data, options) {
-        if (!data.length) {
-            container.innerHTML = this.buildEmptyState('Brak dni po aktywnych filtrach.');
+        const revenueData = data.filter(day => day.hasRevenueData !== false);
+        if (!revenueData.length) {
+            container.innerHTML = this.buildEmptyState('Brak dni z utargiem w wybranym okresie.');
             return;
         }
 
-        const total = data.reduce((sum, day) => sum + day.total, 0);
-        const cards = data.reduce((sum, day) => sum + day.cardTotal, 0);
-        const glovoNet = data.reduce((sum, day) => sum + day.glovoNetTotal, 0);
-        const averageDay = total / data.length;
-        const weekEvents = this.getWeekEvents(data);
+        const total = revenueData.reduce((sum, day) => sum + day.total, 0);
+        const cards = revenueData.reduce((sum, day) => sum + day.cardTotal, 0);
+        const glovoNet = revenueData.reduce((sum, day) => sum + day.glovoNetTotal, 0);
+        const averageDay = total / revenueData.length;
+        const weekEvents = this.getWeekEvents(revenueData);
 
         container.innerHTML = `
             <div class="${cardClass('summary-box summary-box--primary')} ">
                 <span class="summary-kicker">${this.buildSymbolIcon('monitoring', 'summary-icon-badge--revenue')} Utarg</span>
                 <p class="highlight">${formatMoney(total)}</p>
-                <small>${data.length} ${data.length === 1 ? 'dzień' : 'dni'} / średnio ${formatMoney(averageDay)}</small>
+                <small>${revenueData.length} ${revenueData.length === 1 ? 'dzień' : 'dni'} / średnio ${formatMoney(averageDay)}</small>
             </div>
             <div class="${cardClass('summary-box')} ">
                 <span class="summary-kicker">${this.buildSymbolIcon('credit_card', 'summary-icon-badge--cards')} Karty</span>
@@ -449,7 +453,12 @@ class AdminRender {
 
     buildWeeklySummary(weeks) {
         const compared = weeks.filter(week => week.deltaPercent !== null);
-        if (!compared.length) return 'Miesiąc obejmuje tylko jeden tydzień.';
+        if (!compared.length) {
+            const revenueWeeks = weeks.filter(week => week.hasRevenue);
+            if (!revenueWeeks.length) return 'Brak danych o utargu w tym miesiącu.';
+            if (revenueWeeks.length === 1) return 'Miesiąc obejmuje tylko jeden tydzień z utargiem.';
+            return 'Brak dwóch kolejnych tygodni z utargiem do porównania.';
+        }
         const improving = compared.filter(week => week.deltaPercent > 0.5).length;
         const best = weeks.find(week => week.isBest);
         const trend = improving
@@ -460,7 +469,8 @@ class AdminRender {
     }
 
     buildWeeklyCard(week, activeKey, monthTotal) {
-        const delta = week.deltaPercent;
+        const hasRevenue = week.hasRevenue !== false;
+        const delta = hasRevenue ? week.deltaPercent : null;
         const tone = delta === null ? 'is-neutral' : delta > 0.5 ? 'is-positive' : delta < -0.5 ? 'is-negative' : 'is-neutral';
         const deltaText = delta === null
             ? ''
@@ -475,6 +485,10 @@ class AdminRender {
         const days = `${week.days} ${week.days === 1 ? 'dzień' : 'dni'}`;
         const progress = Math.min(100, Math.round((week.days / 7) * 100));
         const share = monthTotal ? Math.round((week.total / monthTotal) * 100) : 0;
+        const totalText = hasRevenue ? formatMoney(week.total) : 'Brak danych';
+        const averageText = hasRevenue
+            ? `średnio ${formatMoney(week.averageDay)} / dzień · ${share}% miesiąca`
+            : 'brak utargu w tym tygodniu';
 
         return `
             <button type="button" class="weekly-card ${isActive ? 'is-active' : ''} ${week.isBest ? 'is-best' : ''}" data-week-key="${escapeHtml(week.key)}">
@@ -483,8 +497,8 @@ class AdminRender {
                     <span class="weekly-card__range">${escapeHtml(week.start)}–${escapeHtml(week.end)} · ${days}</span>
                 </span>
                 <span class="weekly-card__flags">${flags}</span>
-                <strong class="weekly-card__total">${formatMoney(week.total)}</strong>
-                <span class="weekly-card__avg">średnio ${formatMoney(week.averageDay)} / dzień · ${share}% miesiąca</span>
+                <strong class="weekly-card__total">${totalText}</strong>
+                <span class="weekly-card__avg">${averageText}</span>
                 ${delta === null ? '' : `<span class="weekly-card__delta ${tone}">${escapeHtml(deltaText)}</span>`}
                 <span class="weekly-card__bar" aria-hidden="true"><i style="width:${progress}%"></i></span>
             </button>
@@ -656,6 +670,7 @@ class AdminRender {
     renderTable(tbody, data, options) {
         tbody.innerHTML = data.map(day => {
             const locationRows = Object.values(day.locations || {})
+                .filter(location => location.hasRevenueData !== false)
                 .sort((left, right) => right.total - left.total)
                 .map(location => `
                     <div class="point-pill point-pill--compact">
@@ -723,7 +738,9 @@ class AdminRender {
     buildTooltipHtml(data, options) {
         const totalValue = this.getMetricValue(data, options.viewMode);
         const totalLabel = this.getViewLabel(options.viewMode);
-        const locations = Object.values(data.locations || {}).sort((left, right) => right.total - left.total);
+        const locations = Object.values(data.locations || {})
+            .filter(location => location.hasRevenueData !== false)
+            .sort((left, right) => right.total - left.total);
 
         const shiftsHtml = this.buildShiftsHtml(data.rawReports);
 
@@ -857,7 +874,7 @@ class AdminRender {
 
     showLocationTooltip(day, locationKey, options) {
         const location = day.locations?.[locationKey];
-        if (!location) {
+        if (!location || location.hasRevenueData === false) {
             this.hideTooltip();
             return;
         }
@@ -947,7 +964,11 @@ class AdminRender {
     }
 
     getVisibleLocations(data) {
-        return Array.from(new Set(data.flatMap(day => Object.keys(day.locations || {}))));
+        return Array.from(new Set(data.flatMap(day =>
+            Object.entries(day.locations || {})
+                .filter(([, location]) => location.hasRevenueData !== false)
+                .map(([name]) => name)
+        )));
     }
 
     aggregateLocations(data) {
@@ -955,6 +976,7 @@ class AdminRender {
 
         data.forEach(day => {
             Object.entries(day.locations || {}).forEach(([name, location]) => {
+                if (location.hasRevenueData === false) return;
                 if (!map.has(name)) {
                     map.set(name, {
                         name,

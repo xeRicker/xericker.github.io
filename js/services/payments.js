@@ -167,7 +167,7 @@ export function filterPaymentViews(views, { status = 'open', query = '' } = {}) 
     });
 }
 
-export function summarizePayments(views, reference = new Date()) {
+export function summarizePayments(views, reference = new Date(), paymentViews = views) {
     const monthKey = `${reference.getFullYear()}-${String(reference.getMonth() + 1).padStart(2, '0')}`;
     const summary = {
         total: 0,
@@ -196,6 +196,9 @@ export function summarizePayments(views, reference = new Date()) {
             summary.dueSoonAmount += view.amountLeft;
             summary.dueSoonCount += 1;
         }
+    });
+
+    paymentViews.forEach(view => {
         view.payments.forEach(payment => {
             if (payment.date.slice(0, 7) === monthKey) summary.paidThisMonth += payment.amount;
         });

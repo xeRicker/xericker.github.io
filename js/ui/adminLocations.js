@@ -134,6 +134,7 @@ class AdminLocations {
             path,
             aliases: [],
             enabled: true,
+            stats: true,
             deleted: false,
             order: this.catalog.locations.length
         });

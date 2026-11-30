@@ -1,12 +1,19 @@
 import { apiService } from '../services/api.js?v=173';
 import { createId } from '../services/products.js?v=162';
-import { loadEmployeeCatalog, normalizeEmployeeCatalog } from '../services/employees.js?v=167';
-import { escapeHtml, renderMaterialIcon } from '../utils.js';
+import { loadEmployeeCatalog, normalizeEmployeeCatalog } from '../services/employees.js?v=169';
+import { normalizePayroll } from '../services/payroll.js?v=1';
+import { escapeHtml, formatMoney, renderMaterialIcon } from '../utils.js';
 import { dialogService, enhanceCustomControls } from './components/customControls.js?v=174';
 import { noticeService } from './components/notice.js?v=103';
+import { openPayrollEditDialog } from './components/payrollEditDialog.js?v=1';
+
+function formatPayrollLabel(payroll) {
+    if (!payroll.enabled) return 'Wypłata wyłączona';
+    return `${formatMoney(payroll.rate)}/h · ${payroll.periodStartDay}–${payroll.periodEndDay} · wypłata ${payroll.paydayDay}`;
+}
 
 class AdminEmployees {
-    constructor() { this.catalog = normalizeEmployeeCatalog(); this.container = null; this.savedSnapshot = ''; this.isDirty = false; }
+    constructor() { this.catalog = normalizeEmployeeCatalog(); this.container = null; this.savedSnapshot = ''; this.isDirty = false; this.onSaved = null; }
 
     async init(container) {
         this.container = container;
@@ -40,11 +47,16 @@ class AdminEmployees {
     }
 
     renderEmployee(employee) {
+        const payroll = normalizePayroll(employee.payroll);
         return `<div class="admin-employee-row ${employee.enabled ? '' : 'is-disabled'}" data-employee-id="${escapeHtml(employee.id)}">
             <div class="admin-employee-avatar">${escapeHtml(employee.firstName[0])}</div>
-            <div class="admin-product-main"><strong>${escapeHtml(employee.firstName)} ${escapeHtml(employee.lastName)}</strong></div>
+            <div class="admin-product-main">
+                <strong>${escapeHtml(employee.firstName)} ${escapeHtml(employee.lastName)}</strong>
+                <span class="admin-employee-payroll ${payroll.enabled ? 'is-on' : 'is-off'}">${escapeHtml(formatPayrollLabel(payroll))}</span>
+            </div>
             <div class="admin-row-actions">
                 <button class="state-switch ${employee.enabled ? 'is-on' : 'is-off'}" type="button" data-action="toggle" title="Włącz/wyłącz widoczność">${renderMaterialIcon(employee.enabled ? 'visibility' : 'visibility_off')}</button>
+                <button class="icon-action" type="button" data-action="payroll" title="Ustawienia wypłaty">${renderMaterialIcon('badge')}</button>
                 <button class="icon-action" type="button" data-action="edit" title="Edytuj osobę">${renderMaterialIcon('edit')}</button>
                 <button class="icon-action icon-action--danger" type="button" data-action="delete" title="Usuń osobę">${renderMaterialIcon('delete')}</button>
             </div>
@@ -59,7 +71,7 @@ class AdminEmployees {
         const lastName = String(data.get('lastName')).trim();
         const id = `${firstName}.${lastName}`.toLocaleLowerCase('pl-PL').replace(/\s+/g, '-');
         if (this.catalog.employees.some(employee => employee.id === id)) return dialogService.warning('Ta osoba jest już na liście.', 'Duplikat osoby');
-        this.catalog.employees.push({ id: id || createId('employee'), firstName, lastName, shortName: `${firstName} ${lastName[0]}.`, enabled: true, order: this.catalog.employees.length });
+        this.catalog.employees.push({ id: id || createId('employee'), firstName, lastName, shortName: `${firstName} ${lastName[0]}.`, enabled: true, order: this.catalog.employees.length, payroll: normalizePayroll() });
         this.markDirty(); this.render();
     }
 
@@ -70,6 +82,11 @@ class AdminEmployees {
         const row = button.closest('[data-employee-id]');
         const employee = this.catalog.employees.find(item => item.id === row?.dataset.employeeId);
         if (!employee) return;
+        if (button.dataset.action === 'payroll') {
+            const payroll = await openPayrollEditDialog(employee);
+            if (!payroll) return;
+            employee.payroll = payroll;
+        }
         if (button.dataset.action === 'toggle') employee.enabled = !employee.enabled;
         if (button.dataset.action === 'delete') {
             if (!await dialogService.confirm(`Usunąć osobę „${employee.firstName} ${employee.lastName}” z aktywnej ekipy? Historyczne raporty pozostaną bez zmian.`, 'Usuń osobę', { destructive: true, confirmLabel: 'Usuń' })) return;
@@ -93,7 +110,7 @@ class AdminEmployees {
         if (!this.isDirty) return;
         const button = this.container.querySelector('#saveEmployeesBtn');
         button.disabled = true; button.classList.add('is-saving');
-        try { this.catalog.updatedAt = new Date().toISOString(); await apiService.saveEmployees(this.catalog); this.savedSnapshot = this.serialize(); this.isDirty = false; noticeService.toast({ variant: 'success', text: 'Lista ekipy została zapisana.' }); }
+        try { this.catalog.updatedAt = new Date().toISOString(); await apiService.saveEmployees(this.catalog); this.savedSnapshot = this.serialize(); this.isDirty = false; this.onSaved?.(this.catalog); noticeService.toast({ variant: 'success', text: 'Lista ekipy została zapisana.' }); }
         catch (error) { await dialogService.error(error.message, 'Błąd zapisu ekipy'); }
         this.render();
     }

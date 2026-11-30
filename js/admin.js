@@ -8,8 +8,8 @@ import { setupPayrollCalculator } from './ui/payrollCalculator.js?v=168';
 import { escapeHtml, isLocalhost, renderMaterialIcon } from './utils.js';
 import { dialogService, enhanceCustomControls, refreshCustomControls } from './ui/components/customControls.js?v=174';
 import { getActiveProductCatalog, loadProductCatalog } from './services/products.js?v=163';
-import { getEmployeeDisplayName, isEmployeeVisible, loadEmployeeCatalog } from './services/employees.js?v=168';
-import { adminEmployees } from './ui/adminEmployees.js?v=173';
+import { getEmployeeDisplayName, isEmployeeVisible, loadEmployeeCatalog } from './services/employees.js?v=169';
+import { adminEmployees } from './ui/adminEmployees.js?v=174';
 import { adminLocations } from './ui/adminLocations.js?v=176';
 import { adminPayments } from './ui/adminPayments.js?v=107';
 import { adminMarketing } from './ui/adminMarketing.js?v=5';
@@ -86,6 +86,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         await adminProducts.init(document.getElementById('adminProductsPage'));
         await adminEmployees.init(document.getElementById('adminEmployeesPage'));
+        adminEmployees.onSaved = catalog => {
+            employeeCatalog = catalog;
+            updateView();
+        };
         adminLocations.onSaved = catalog => {
             locationCatalog = catalog;
             locationResolver = createLocationResolver(locationCatalog);

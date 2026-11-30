@@ -6,4 +6,15 @@
 .admin-employee-row .admin-product-main { flex: 1; min-width: 0; }
 .admin-employee-row .admin-product-main strong { color: var(--text-primary); }
 .admin-employee-row .admin-product-main span { color: var(--text-secondary); overflow-wrap: anywhere; }
+.admin-employee-row .admin-employee-payroll { display: block; margin-top: 2px; color: var(--text-muted); font: 600 12px/1.35 var(--font-heading); }
+.admin-employee-row .admin-employee-payroll.is-on { color: var(--text-secondary); }
+.custom-dialog.payroll-dialog { width: min(560px, 100%); max-height: min(86vh, 680px); overflow-y: auto; }
+.payroll-dialog__body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+.payroll-dialog__toggle { grid-column: 1 / -1; display: flex; }
+.payroll-dialog .state-switch--labelled { width: auto; padding: 0 14px; font: 700 13px var(--font-heading); }
+.payroll-dialog__field { display: grid; gap: 4px; min-width: 0; }
+.payroll-dialog__field--wide { grid-column: 1 / -1; }
+.payroll-dialog__field > span { color: var(--text-muted); font: 700 12px/1.2 var(--font-heading); letter-spacing: var(--label-tracking); }
+.payroll-dialog__field input:disabled { opacity: .45; }
 @media (max-width:760px) { .employee-add-form { grid-template-columns: 1fr; } .admin-employee-row { align-items: flex-start; flex-wrap: wrap; } .admin-employee-row .admin-row-actions { width: 100%; } }
+@media (max-width:600px) { .payroll-dialog__body { grid-template-columns: 1fr; } .payroll-dialog__field--wide, .payroll-dialog__toggle { grid-column: auto; } }

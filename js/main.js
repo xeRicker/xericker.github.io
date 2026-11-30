@@ -8,7 +8,7 @@ import { getFormattedDate, parseAmountInput } from './utils.js';
 import { setupPayrollCalculator } from './ui/payrollCalculator.js?v=168';
 import { dialogService, enhanceCustomControls, refreshCustomControls } from './ui/components/customControls.js?v=174';
 import { getActiveProductCatalog, loadProductCatalog } from './services/products.js?v=162';
-import { getActiveEmployees, getEmployeeDisplayName, isEmployeeVisible, loadEmployeeCatalog } from './services/employees.js?v=167';
+import { getActiveEmployees, getEmployeeDisplayName, isEmployeeVisible, loadEmployeeCatalog } from './services/employees.js?v=169';
 import { getSelectableLocations, loadLocationCatalog } from './services/locations.js?v=168';
 import { buildReportText } from './services/reportFormatter.js';
 import { setupBurgerConfigurator } from './ui/burgerConfigurator.js?v=165';

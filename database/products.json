@@ -1,13 +1,20 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T08:46:56.922Z",
+  "updatedAt": "2026-11-30T08:49:28.394Z",
   "categories": [
     {
       "id": "category-mx30wcuh-iunzlv",
       "name": "⭐",
       "icon": "inventory_2",
       "enabled": true,
-      "items": []
+      "items": [
+        {
+          "id": "product-mx3113pk-bxwd11",
+          "name": "Drwal: Ser",
+          "type": "toggle",
+          "enabled": true
+        }
+      ]
     },
     {
       "id": "category-muwhm6ib-tfocg8",

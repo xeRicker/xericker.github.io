@@ -1,0 +1,25 @@
+{
+  "location": "Osiek",
+  "date": "01.12.2026",
+  "revenue": 855,
+  "cardRevenue": 528,
+  "glovoRevenue": 0,
+  "employees": {
+    "sebastian.mąsior": "14:00,20:00"
+  },
+  "products": {
+    "Boczek": 1,
+    "Sałata": 1,
+    "Ogórki": 2,
+    "Pomidory": 1,
+    "Cebula": 1,
+    "Cheddar": 1,
+    "Frytki": 1,
+    "Stripsy": 1,
+    "Bułki": 26,
+    "Cebula prażona": 1,
+    "Sriracha": 1,
+    "Sos: Carolina": 1,
+    "Torby: Małe": 1
+  }
+}

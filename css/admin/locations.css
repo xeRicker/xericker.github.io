@@ -27,13 +27,22 @@
 }
 
 .admin-location-row.is-disabled {
-    opacity: 0.62;
+    opacity: 1;
 }
 
 .admin-location-row.is-archived {
     border-style: dashed;
     background: var(--surface-raised);
-    opacity: 0.78;
+    opacity: 1;
+}
+
+.admin-location-row.is-disabled .admin-product-main strong,
+.admin-location-row.is-archived .admin-product-main strong {
+    color: var(--text-secondary);
+}
+
+.admin-location-row.is-archived .admin-location-icon {
+    opacity: .7;
 }
 
 .admin-location-icon {

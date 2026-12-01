@@ -105,10 +105,10 @@ export const uiShared = {
 
         icon.style.color = getDesignToken('--brand-primary', '#D4521A');
         icon.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">content_copy</span>';
-        title.innerText = saveFailed ? 'Lista nie została wysłana' : 'Lista gotowa!';
+        title.innerText = saveFailed ? 'Raport niezapisany' : 'Raport zapisany';
         message.innerText = saveFailed
-            ? `GitHub nie zapisał listy. Możesz mimo to ją skopiować. ${saveError.message || ''}`
-            : 'Kliknij poniżej, aby skopiować i wklej na Messengerze.';
+            ? `GitHub nie zapisał raportu. Listę możesz mimo to skopiować i wysłać ręcznie. ${saveError.message || ''}`
+            : 'Lista jest gotowa — skopiuj ją i wklej na Messengerze.';
         btn.innerText = "Skopiuj";
         btn.style.background = "";
 
@@ -120,7 +120,9 @@ export const uiShared = {
             }
             btn.innerText = "Skopiowano!";
             title.innerText = 'Lista skopiowana';
-            if (saveFailed) message.innerText = 'Lista została skopiowana, ale nie została wysłana do GitHub. Spróbuj zapisać ją później.';
+            message.innerText = saveFailed
+                ? 'Lista skopiowana, ale raportu nie udało się zapisać. Spróbuj zapisać go ponownie później.'
+                : 'Raport zapisany. Możesz zamknąć to okno.';
             btn.style.background = getDesignToken('--success-color', '#7DCE82');
             icon.style.color = getDesignToken('--success-color', '#7DCE82');
             icon.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">check_circle</span>';

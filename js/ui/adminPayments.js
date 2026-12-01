@@ -83,7 +83,8 @@ class AdminPayments {
                     <h3><span class="material-symbols-rounded" aria-hidden="true">receipt_long</span> Opłaty</h3>
                 </div>
                 <button id="savePaymentsBtn" class="btn-back admin-save-btn ${this.isDirty ? 'has-unsaved-changes' : 'is-clean'}" type="button" ${this.isDirty ? '' : 'disabled'}>
-                    <span class="material-symbols-rounded" aria-hidden="true">save</span> Zapisz
+                    <span class="material-symbols-rounded" aria-hidden="true">${this.isDirty ? 'save' : 'check'}</span>
+                    ${this.isDirty ? 'Zapisz zmiany' : 'Zapisano'}
                 </button>
             </div>
             ${this.buildTargetSettings()}
@@ -107,6 +108,7 @@ class AdminPayments {
                         <span>PLN</span>
                     </div>
                 </label>
+                <small class="payments-target__hint">Używany w kafelku „Średnia” na stronie Utargi.</small>
             </div>
         `;
     }
@@ -117,7 +119,7 @@ class AdminPayments {
                 ${this.buildTile('Do zapłaty', formatMoney(summary.left), `${summary.openCount} ${plural(summary.openCount, 'otwarta', 'otwarte', 'otwartych')}`, '')}
                 ${this.buildTile('Przeterminowane', formatMoney(summary.overdueAmount), `${summary.overdueCount} ${plural(summary.overdueCount, 'pozycja', 'pozycje', 'pozycji')}`, summary.overdueCount ? 'is-negative' : '')}
                 ${this.buildTile('Do 7 dni', formatMoney(summary.dueSoonAmount), `${summary.dueSoonCount} ${plural(summary.dueSoonCount, 'pozycja', 'pozycje', 'pozycji')}`, summary.dueSoonCount ? 'is-watch' : '')}
-                ${this.buildTile('Zapłacone', formatMoney(summary.paidThisMonth), 'w tym miesiącu', 'is-positive')}
+                ${this.buildTile('Zapłacone', formatMoney(summary.paidThisMonth), 'w tym miesiącu', summary.paidThisMonth > 0 ? 'is-positive' : '')}
             </div>
         `;
     }
@@ -137,6 +139,7 @@ class AdminPayments {
         const recurrenceOptions = PAYMENT_RECURRENCES.map(entry => `<option value="${escapeHtml(entry.id)}">${escapeHtml(entry.label)}</option>`).join('');
         return `
             <form class="payments-add-form" data-action="add-payment">
+                <div class="payments-add-form__head"><h4>Nowe zobowiązanie</h4></div>
                 <label class="payments-field payments-field--wide">
                     <span>Nazwa</span>
                     <input name="title" class="calc-input" placeholder="np. ZUS luty" aria-label="Nazwa zobowiązania" required>
@@ -165,7 +168,7 @@ class AdminPayments {
                     <span>Notatka</span>
                     <input name="note" class="calc-input" placeholder="Opcjonalnie" aria-label="Notatka do opłaty">
                 </label>
-                <button class="chart-btn active payments-add-btn" type="submit">+ Nowe zobowiązanie</button>
+                <button class="chart-btn active payments-add-btn" type="submit">${renderMaterialIcon('add')} Dodaj</button>
             </form>
         `;
     }
@@ -420,6 +423,10 @@ class AdminPayments {
         button.disabled = !this.isDirty;
         button.classList.toggle('has-unsaved-changes', this.isDirty);
         button.classList.toggle('is-clean', !this.isDirty);
+        button.innerHTML = `
+            <span class="material-symbols-rounded" aria-hidden="true">${this.isDirty ? 'save' : 'check'}</span>
+            ${this.isDirty ? 'Zapisz zmiany' : 'Zapisano'}
+        `;
     }
 
     serialize() { return JSON.stringify(this.catalog); }

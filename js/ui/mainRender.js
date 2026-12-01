@@ -109,13 +109,18 @@ export const mainRender = {
                 items: Array.isArray(category.items) ? category.items : []
             }));
 
-        container.innerHTML = categories.map(category => `
-            <div class="category-header animate-stagger" style="animation-delay:${idx++*0.05}s">
+        container.innerHTML = categories.map((category, categoryIndex) => {
+            const title = category.displayName || category.name || 'Kategoria';
+            const items = Array.isArray(category.items) ? category.items : [];
+            return `
+            <div class="category-header animate-stagger" id="category-${categoryIndex}" data-category-index="${categoryIndex}" style="animation-delay:${idx++*0.02}s">
                 ${renderMaterialIcon(category.icon || CATEGORY_SYMBOLS[category.name] || 'inventory_2', 'category-icon')}
+                <span class="category-title">${escapeHtml(title)}</span>
+                <span class="category-count">${items.length}</span>
             </div>
-            <div class="products-grid">
-                ${(category.items || []).map(p => {
-            const delay = idx++ * 0.02;
+            <div class="products-grid" data-category-index="${categoryIndex}">
+                ${items.map(p => {
+            const delay = idx++ * 0.006;
             const name = escapeHtml(p.name);
             if(p.type === 's' || p.type === 'toggle') {
                 return `
@@ -143,7 +148,8 @@ export const mainRender = {
             }
         }).join('')}
             </div>
-        `).join('');
+        `;
+        }).join('');
     },
 
     toggleHighlight(name, isActive) {

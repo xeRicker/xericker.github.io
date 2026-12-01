@@ -1,7 +1,9 @@
 .employee-add-form { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; gap: 8px; margin-bottom: 16px; }
 .admin-employee-list { display: grid; gap: 8px; }
 .admin-employee-row { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: var(--radius-sm); }
-.admin-employee-row.is-disabled { opacity: .55; }
+.admin-employee-row.is-disabled { opacity: 1; }
+.admin-employee-row.is-disabled .admin-product-main strong { color: var(--text-secondary); }
+.admin-employee-row.is-disabled .admin-employee-avatar { opacity: .65; }
 .admin-employee-avatar { width: 40px; height: 40px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 50%; background: var(--primary-soft); color: var(--primary-hover); font: 700 18px var(--font-heading); }
 .admin-employee-row .admin-product-main { flex: 1; min-width: 0; }
 .admin-employee-row .admin-product-main strong { color: var(--text-primary); }
@@ -15,6 +17,6 @@
 .payroll-dialog__field { display: grid; gap: 4px; min-width: 0; }
 .payroll-dialog__field--wide { grid-column: 1 / -1; }
 .payroll-dialog__field > span { color: var(--text-muted); font: 700 12px/1.2 var(--font-heading); letter-spacing: var(--label-tracking); }
-.payroll-dialog__field input:disabled { opacity: .45; }
+.payroll-dialog__field input:disabled { opacity: 1; color: var(--text-muted); background: var(--surface-color); }
 @media (max-width:760px) { .employee-add-form { grid-template-columns: 1fr; } .admin-employee-row { align-items: flex-start; flex-wrap: wrap; } .admin-employee-row .admin-row-actions { width: 100%; } }
 @media (max-width:600px) { .payroll-dialog__body { grid-template-columns: 1fr; } .payroll-dialog__field--wide, .payroll-dialog__toggle { grid-column: auto; } }

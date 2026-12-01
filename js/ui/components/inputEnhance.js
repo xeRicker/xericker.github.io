@@ -47,11 +47,10 @@ function wrapWithClearButton(input) {
     button.type = 'button';
     button.className = 'field-clearable__clear';
     button.setAttribute('aria-label', buildClearLabel(input));
-    button.innerHTML = renderMaterialIcon('cancel');
     button.hidden = !input.value;
 
     const syncClearVisibility = () => {
-        button.hidden = input.value === '';
+        button.hidden = input.value === '' || input.disabled;
     };
 
     button.addEventListener('click', event => {

@@ -1,7 +1,7 @@
 import { escapeHtml, renderMaterialIcon } from '../../utils.js';
 import { buildTimeOptions, formatDateLabel, parseIsoDate, renderCalendar } from './customCalendar.js?v=1';
 import { closeAllControls, getActiveFloatingControl, repositionOpenControl, toggleControl } from './controlPopover.js?v=1';
-import { enhanceCustomInputs, labelText } from './inputEnhance.js?v=1';
+import { enhanceCustomInputs } from './inputEnhance.js?v=1';
 
 const enhancedControls = new WeakMap();
 let controlsBootstrapped = false;
@@ -44,11 +44,40 @@ export function setDateMarkers(input, markers = {}) {
     enhancedControls.get(input)?.update?.();
 }
 
-function applyLabelAsAccessibleName(control, button) {
+let accessibleIdCounter = 0;
+
+function ensureLabelId(control, button) {
     const id = control.id;
     const label = id ? document.querySelector(`label[for="${id}"]`) : null;
-    const text = (control.getAttribute('aria-label') || labelText(label) || '').trim();
-    if (text) button.setAttribute('aria-label', text);
+    if (label) {
+        if (!label.id) label.id = `control-label-${++accessibleIdCounter}`;
+        return label.id;
+    }
+
+    const text = (control.getAttribute('aria-label') || '').trim();
+    if (!text) return null;
+
+    let node = button.parentElement?.querySelector('.control-accessible-label');
+    if (!node) {
+        node = document.createElement('span');
+        node.className = 'control-accessible-label u-visually-hidden';
+        node.id = `control-label-${++accessibleIdCounter}`;
+        node.textContent = text;
+        button.parentElement?.appendChild(node);
+    }
+    return node.id;
+}
+
+function applyLabelAsAccessibleName(control, button) {
+    const value = button.querySelector('.custom-control__value');
+    if (!value) return;
+    if (!value.id) value.id = `control-value-${++accessibleIdCounter}`;
+    const labelId = ensureLabelId(control, button);
+    if (labelId) {
+        button.setAttribute('aria-labelledby', `${labelId} ${value.id}`);
+    } else if (control.getAttribute('aria-label')) {
+        button.setAttribute('aria-label', control.getAttribute('aria-label'));
+    }
 }
 
 function markNativeControlHidden(element) {
@@ -68,13 +97,12 @@ function enhanceSelect(select) {
     button.className = 'custom-control__button';
     button.setAttribute('aria-haspopup', 'listbox');
     button.setAttribute('aria-expanded', 'false');
-    applyLabelAsAccessibleName(select, button);
     const value = document.createElement('span');
     value.className = 'custom-control__value';
     const chevron = document.createElement('span');
     chevron.className = 'custom-control__chevron material-symbols-rounded';
     chevron.setAttribute('aria-hidden', 'true');
-    chevron.textContent = 'expand_more';
+    chevron.dataset.icon = 'expand_more';
     const menu = document.createElement('div');
     menu.className = 'custom-control__popover';
     menu.setAttribute('role', 'listbox');
@@ -83,6 +111,7 @@ function enhanceSelect(select) {
     wrapper.append(button, menu);
     markNativeControlHidden(select);
     select.insertAdjacentElement('afterend', wrapper);
+    applyLabelAsAccessibleName(select, button);
 
     const render = () => {
         const selected = select.selectedOptions[0];
@@ -196,13 +225,13 @@ function enhanceDateInput(input) {
     const wrapper = document.createElement('div');
     wrapper.className = 'custom-control custom-date';
     const button = buildControlButton('calendar_month');
-    applyLabelAsAccessibleName(input, button);
     const value = button.querySelector('.custom-control__value');
     const popover = document.createElement('div');
     popover.className = 'custom-control__popover custom-calendar';
     wrapper.append(button, popover);
     markNativeControlHidden(input);
     input.insertAdjacentElement('afterend', wrapper);
+    applyLabelAsAccessibleName(input, button);
 
     let viewDate = input.value ? parseIsoDate(input.value) : new Date();
 
@@ -242,13 +271,13 @@ function enhanceTimeInput(input) {
     const wrapper = document.createElement('div');
     wrapper.className = 'custom-control custom-time';
     const button = buildControlButton('schedule');
-    applyLabelAsAccessibleName(input, button);
     const value = button.querySelector('.custom-control__value');
     const popover = document.createElement('div');
     popover.className = 'custom-control__popover custom-time__popover';
     wrapper.append(button, popover);
     markNativeControlHidden(input);
     input.insertAdjacentElement('afterend', wrapper);
+    applyLabelAsAccessibleName(input, button);
 
     const render = () => {
         value.textContent = input.value || '--:--';
@@ -291,7 +320,7 @@ function buildControlButton(icon) {
     const symbol = document.createElement('span');
     symbol.className = 'custom-control__chevron material-symbols-rounded';
     symbol.setAttribute('aria-hidden', 'true');
-    symbol.textContent = icon;
+    symbol.dataset.icon = icon;
     button.append(value, symbol);
     return button;
 }

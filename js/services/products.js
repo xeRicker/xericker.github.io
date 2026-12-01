@@ -23,6 +23,7 @@ function legacyCategoriesToCatalog(categories = CATEGORIES) {
         categories: Object.entries(categories || {}).map(([label, category = {}], categoryIndex) => ({
             id: `category-${categoryIndex + 1}`,
             name: label,
+            displayName: label,
             icon: CATEGORY_ICONS[label] || 'inventory_2',
             enabled: true,
             items: (Array.isArray(category.items) ? category.items : []).map((product = {}, productIndex) => ({
@@ -48,6 +49,7 @@ export function normalizeProductCatalog(input) {
         categories: input.categories.map((category = {}, categoryIndex) => ({
             id: category.id || `category-${categoryIndex + 1}`,
             name: category.name || `Kategoria ${categoryIndex + 1}`,
+            displayName: category.displayName || '',
             icon: category.icon || 'inventory_2',
             enabled: category.enabled !== false,
             items: (Array.isArray(category.items) ? category.items : []).map((product = {}, productIndex) => ({

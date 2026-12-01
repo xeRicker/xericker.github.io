@@ -21,7 +21,10 @@
   <div class="header-bar animate-stagger">
     <div class="brand-block">
       <img src="favicon.png" alt="Burbone" class="brand-logo">
-      <h1>BURBONE</h1>
+      <div class="brand-copy">
+        <h1>BURBONE</h1>
+        <p id="reportDate" class="brand-date"></p>
+      </div>
     </div>
     <a href="admin.html" class="btn-admin">
       Admin
@@ -79,7 +82,17 @@
       <div id="employees" class="employees-grid"></div>
     </div>
 
-    <div id="products"></div>
+    <div id="productsWrap">
+      <div class="product-toolbar" id="productToolbar">
+        <div class="product-search">
+          <span class="material-symbols-rounded" aria-hidden="true">search</span>
+          <input id="productSearch" type="search" placeholder="Szukaj produktu" aria-label="Szukaj produktu" autocomplete="off" data-no-clear>
+        </div>
+        <div id="categoryChips" class="category-chips" role="group" aria-label="Skocz do kategorii"></div>
+      </div>
+      <p id="productSearchEmpty" class="product-search-empty" hidden>Brak produktów dla tej frazy.</p>
+      <div id="products"></div>
+    </div>
 
     <div class="spacer-bottom"></div>
   </div>
@@ -113,7 +126,7 @@
       <div class="burger-actions">
         <button id="burgerApplyPreset" class="burger-primary-action" type="button">
           <span class="material-symbols-rounded" aria-hidden="true">add_circle</span>
-          Dodaj preset
+          Zastąp skład presetem
         </button>
       </div>
     </div>
@@ -161,7 +174,7 @@
           </div>
           <div class="burger-field burger-field--compact">
             <label for="burgerIngredientQty">Ilość</label>
-            <input id="burgerIngredientQty" class="burger-input" type="number" min="1" step="1" value="1" inputmode="numeric">
+            <input id="burgerIngredientQty" class="burger-input" type="number" min="1" step="1" value="1" inputmode="numeric" data-no-clear>
           </div>
           <button id="burgerAddIngredient" class="burger-icon-action burger-icon-action--add" type="button" aria-label="Dodaj składnik">
             <span class="material-symbols-rounded" aria-hidden="true">add</span>
@@ -174,6 +187,7 @@
 
     <div class="card card--section section-card burger-summary-card animate-stagger">
       <h2><span class="title-icon material-symbols-rounded" aria-hidden="true">monitoring</span> Makro</h2>
+      <p class="section-hint">Kliknij kafel, aby posortować szczegóły.</p>
       <div id="burgerMacroSummary" class="burger-macro-grid"></div>
       <div id="burgerMacroDetails" class="burger-details-table"></div>
     </div>
@@ -183,6 +197,7 @@
     <div class="card card--section section-card calc-card animate-stagger worker-card">
       <h2><span class="title-icon material-symbols-rounded" aria-hidden="true">schedule</span> Pracownik</h2>
       <p id="workerDataStatus" class="notice worker-data-status" hidden></p>
+      <p class="calc-hint">Wybierz pracownika — stawka i daty odblokują się automatycznie.</p>
       <fieldset id="workerCalculatorControls" class="worker-calculator-controls" disabled>
         <div class="calc-grid">
           <div class="calc-input-group">
@@ -238,8 +253,8 @@
       <span class="material-symbols-rounded" aria-hidden="true">restart_alt</span>
     </button>
   </div>
-  <button id="copyButton" class="primary-fab" type="button" aria-label="Skopiuj listę">
-    <span>Skopiuj listę</span>
+  <button id="copyButton" class="primary-fab" type="button" aria-label="Zapisz i skopiuj listę">
+    <span>Zapisz i skopiuj</span>
     <span class="material-symbols-rounded" aria-hidden="true">content_copy</span>
   </button>
 </div>
@@ -249,6 +264,7 @@
 <div id="locationSheet" class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="locationSheetTitle">
   <div class="sheet-handle"></div>
   <h3 id="locationSheetTitle">Wybierz punkt</h3>
+  <p id="locationSheetSummary" class="sheet-summary"></p>
   <div class="sheet-actions">
     <div id="locationOptions" class="location-options"></div>
     <button class="sheet-btn cancel-btn" type="button" data-close-location-overlay>Anuluj</button>
@@ -262,6 +278,7 @@
   <p id="successMessage" class="success-msg">Kliknij poniżej, aby skopiować i wklej na Messengerze.</p>
   <div class="sheet-actions">
     <button id="finalCopyBtn" class="sheet-btn success-close-btn">Skopiuj</button>
+    <button class="sheet-btn sheet-close-btn" type="button" data-close-success>Zamknij</button>
   </div>
 </div>
 

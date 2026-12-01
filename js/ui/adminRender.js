@@ -1,4 +1,4 @@
-import { escapeHtml, formatMoney, renderMaterialIcon } from '../utils.js';
+import { escapeHtml, formatDecimal, formatMoney, renderMaterialIcon } from '../utils.js';
 import { cardClass } from './components/Card.js';
 import { resolveEmployee } from '../services/employees.js?v=169';
 import { formatPaymentDate, getPaymentKindLabel } from '../services/payments.js?v=103';
@@ -61,6 +61,7 @@ class AdminRender {
         const datasets = chartMode === 'split'
             ? this.buildLocationDatasets(sorted, type, locationColors, options)
             : this.buildCombinedDatasets(sorted, type, locationColors, options);
+        datasets.forEach(dataset => { dataset.maxBarThickness = 56; });
         const scales = {
             y: {
                 beginAtZero: true,
@@ -71,13 +72,15 @@ class AdminRender {
             },
             x: { grid: { display: false } }
         };
+        const showValues = type === 'bar' && datasets.length === 1 && sorted.length <= 14;
         this.chart = new Chart(ctx, {
             type,
             data: { labels, datasets },
-            plugins: [this.buildDayContextPlugin(sorted, dayContext)],
+            plugins: [this.buildDayContextPlugin(sorted, dayContext), this.buildValueLabelPlugin(showValues)],
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
+                layout: { padding: { top: showValues ? 20 : 0 } },
                 plugins: {
                     legend: {
                         labels: {
@@ -92,6 +95,27 @@ class AdminRender {
                 scales
             }
         });
+    }
+
+    buildValueLabelPlugin(enabled) {
+        return {
+            id: 'valueLabels',
+            afterDatasetsDraw: chart => {
+                if (!enabled) return;
+                const { ctx } = chart;
+                ctx.save();
+                ctx.font = `700 12px ${getDesignToken('--font-heading', 'sans-serif')}`;
+                ctx.fillStyle = getDesignToken('--text-secondary', '#C8BAB3');
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                chart.getDatasetMeta(0).data.forEach((bar, index) => {
+                    const value = chart.data.datasets[0].data[index];
+                    if (value == null) return;
+                    ctx.fillText(this.formatAxisMoney(value), bar.x, bar.y - 6);
+                });
+                ctx.restore();
+            }
+        };
     }
 
     buildDayContext(sorted) {
@@ -213,8 +237,8 @@ class AdminRender {
 
     formatAxisMoney(value) {
         const abs = Math.abs(value);
-        if (abs >= 1000000) return `${(value / 1000000).toFixed(1)} mln zł`;
-        if (abs >= 1000) return `${Math.round(value / 1000)} tys. zł`;
+        if (abs >= 1000000) return `${(value / 1000000).toFixed(1).replace('.', ',')} mln zł`;
+        if (abs >= 1000) return `${(value / 1000).toLocaleString('pl-PL', { maximumFractionDigits: 1 })} tys. zł`;
         return `${Math.round(value)} zł`;
     }
 
@@ -262,7 +286,8 @@ class AdminRender {
 
             const value = this.getMetricValue(entry, options.viewMode);
             const workers = this.getDayWorkers(entry, options.employeeCatalog);
-            const cell = document.createElement('div');
+            const cell = document.createElement('button');
+            cell.type = 'button';
             cell.className = 'heatmap-cell';
             const level = value >= 3000 ? 'extra' : value >= 2000 ? 'super' : value >= 1000 ? 'ok' : 'low';
             cell.classList.add(`heatmap-cell--${level}`);
@@ -279,9 +304,27 @@ class AdminRender {
                 ${workersHtml}
             `;
 
-            cell.addEventListener('mouseenter', () => this.showTooltip(entry, options));
+            const reveal = event => {
+                this.tooltipPinned = Boolean(event?.type === 'click');
+                this.showTooltip(entry, options);
+                if (event?.clientX) this.moveTooltip(event);
+                else this.moveTooltipAt(cell);
+                clearTimeout(this.tooltipTimer);
+                if (this.tooltipPinned) {
+                    this.tooltipTimer = setTimeout(() => {
+                        this.tooltipPinned = false;
+                        this.hideTooltip();
+                    }, 5000);
+                }
+            };
+            cell.addEventListener('click', reveal);
+            cell.addEventListener('focus', () => reveal());
+            cell.addEventListener('mouseenter', reveal);
             cell.addEventListener('mousemove', event => this.moveTooltip(event));
-            cell.addEventListener('mouseleave', () => this.hideTooltip());
+            cell.addEventListener('mouseleave', () => {
+                if (!this.tooltipPinned) this.hideTooltip();
+            });
+            cell.addEventListener('blur', () => this.hideTooltip());
             grid.appendChild(cell);
         }
     }
@@ -546,7 +589,7 @@ class AdminRender {
 
         const openHeading = `<h3>${summary.overdueCount ? renderMaterialIcon('warning', 'is-alert') : renderMaterialIcon('receipt_long')} Opłaty</h3>`;
         const rows = upcoming.length
-            ? `<div class="payments-reminder__table table-responsive">
+            ? `<div class="payments-reminder__table table-responsive" role="region" aria-label="Najbliższe płatności — przewijalna tabela" tabindex="0">
                     <table>
                         <thead>
                             <tr><th>Zobowiązanie</th><th class="payments-reminder__amount-col">Kwota</th><th>Termin płatności</th></tr>
@@ -673,6 +716,16 @@ class AdminRender {
     }
 
     renderTable(tbody, data, options) {
+        if (!data.length) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6">
+                        <div class="cell-primary">Brak dni z utargiem w wybranym okresie</div>
+                        <div class="cell-secondary">Zmień miesiąc, tydzień albo zakres dat.</div>
+                    </td>
+                </tr>`;
+            return;
+        }
         tbody.innerHTML = data.map(day => {
             const locationRows = Object.values(day.locations || {})
                 .filter(location => location.hasRevenueData !== false)
@@ -701,8 +754,20 @@ class AdminRender {
         }).join('');
     }
 
-    renderEmployeeTable(tbody, stats) {
+    renderEmployeeTable(tbody, stats, catalog) {
+        if (!stats.length) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="4">
+                        <div class="cell-primary">Brak godzin w wybranym okresie</div>
+                        <div class="cell-secondary">Zmień miesiąc albo zakres dat.</div>
+                    </td>
+                </tr>`;
+            return;
+        }
         tbody.innerHTML = stats.map(employee => {
+            const resolved = resolveEmployee(employee.name, catalog);
+            const label = resolved ? `${resolved.firstName} ${resolved.lastName}` : employee.name;
             const percent = (employee.hours / 160) * 100;
             const topLocation = Object.entries(employee.locBreakdown).sort((left, right) => right[1] - left[1])[0];
             const locationBadges = Object.entries(employee.locBreakdown)
@@ -718,13 +783,13 @@ class AdminRender {
             return `
                 <tr>
                     <td>
-                        <div class="cell-primary">${employee.name}</div>
+                        <div class="cell-primary">${escapeHtml(label)}</div>
                         <div class="cell-secondary">${topLocation ? `Głównie: ${topLocation[0]}` : 'Brak lokalizacji'}</div>
                     </td>
                     <td class="val-cell">
-                        <div class="cell-primary">${employee.hours.toFixed(1)} h</div>
+                        <div class="cell-primary">${formatDecimal(employee.hours)} h</div>
                     </td>
-                    <td class="val-cell"><span class="point-pill point-pill--accent"><strong>${percent.toFixed(1)}%</strong></span></td>
+                    <td class="val-cell"><span class="point-pill point-pill--accent"><strong>${formatDecimal(percent)}%</strong></span></td>
                     <td><div class="point-pill-list">${locationBadges}</div></td>
                 </tr>
             `;
@@ -810,7 +875,7 @@ class AdminRender {
         });
 
         if (!shifts.length) {
-            return `<div class="tt-divider"></div><div style="font-size:11px; color:var(--text-muted); font-style:italic;">Brak danych o zmianach</div>`;
+            return `<div class="tt-divider"></div><div style="font-size:12px; color:var(--text-muted); font-style:italic;">Brak danych o zmianach</div>`;
         }
 
         return `
@@ -819,7 +884,7 @@ class AdminRender {
             <div class="tt-shifts-list">
                 ${shifts.map(shift => `
                     <div class="tt-shift-item">
-                        <span class="tt-shift-name"><span class="tt-shift-dot"></span>${shift.name} <span style="color:var(--text-muted); font-size:10px; margin-left:4px;">(${shift.loc.slice(0, 3)})</span></span>
+                        <span class="tt-shift-name"><span class="tt-shift-dot"></span>${shift.name} <span style="color:var(--text-muted); font-size:12px; margin-left:4px;">(${shift.loc.slice(0, 3)})</span></span>
                         <span class="tt-shift-time">${shift.time}</span>
                     </div>
                 `).join('')}
@@ -904,6 +969,11 @@ class AdminRender {
 
         tooltip.style.left = `${x + window.scrollX}px`;
         tooltip.style.top = `${y + window.scrollY}px`;
+    }
+
+    moveTooltipAt(element) {
+        const rect = element.getBoundingClientRect();
+        this.moveTooltip({ clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2 });
     }
 
     buildEventsTooltipHtml(events) {

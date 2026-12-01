@@ -121,8 +121,8 @@
 .burger-choice__option {
     flex: 1 1 0;
     min-width: 0;
-    min-height: 40px;
-    padding: 8px 8px;
+    min-height: var(--tap-min);
+    padding: 8px;
     border: 1px solid var(--app-border-strong);
     border-radius: var(--radius-sm);
     background: var(--surface-overlay);
@@ -137,9 +137,9 @@
 }
 
 .burger-choice__option.is-active {
-    border-color: color-mix(in srgb, var(--primary-color) 44%, var(--border-color));
-    background: color-mix(in srgb, var(--primary-color) 16%, var(--surface-raised));
-    color: var(--primary-hover);
+    border-color: var(--primary-fill);
+    background: var(--primary-fill);
+    color: var(--app-text-inverse);
 }
 
 .burger-choice__option:focus-visible {
@@ -423,7 +423,7 @@
 }
 
 .burger-macro-card--calories {
-    background: color-mix(in srgb, var(--primary-color) 14%, var(--surface-raised));
+    background: color-mix(in srgb, var(--primary-color) 12%, var(--brand-primary-subtler));
     border-color: color-mix(in srgb, var(--primary-color) 42%, var(--border-color));
 }
 

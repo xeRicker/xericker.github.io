@@ -359,8 +359,12 @@ async function switchAdminPage(pageName) {
     document.querySelectorAll('.admin-page-tab').forEach(tab => {
         const active = tab.dataset.adminTab === pageName;
         tab.classList.toggle('is-active', active);
-        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        if (active) tab.setAttribute('aria-current', 'page');
+        else tab.removeAttribute('aria-current');
     });
+
+    document.querySelector(`[data-admin-tab="${pageName}"]`)
+        ?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
 
     document.querySelectorAll('[data-admin-page]').forEach(section => {
         section.hidden = section.dataset.adminPage !== pageName;
@@ -706,7 +710,7 @@ function updateView() {
         const employeeStats = analytics.calculateEmployeeStats(currentViewData)
             .filter(employee => isEmployeeVisible(employee.name, employeeCatalog))
             .sort(compareEmployees);
-        adminRender.renderEmployeeTable(document.querySelector('#employeeTable tbody'), employeeStats);
+        adminRender.renderEmployeeTable(document.querySelector('#employeeTable tbody'), employeeStats, employeeCatalog);
     }
 
     renderPaymentsReminder();
@@ -855,7 +859,7 @@ function renderHeatmapSection(data, monthValue) {
 
     data = data.filter(day => day.hasRevenueData !== false);
     if (!data.length) {
-        container.innerHTML = '';
+        container.innerHTML = '<div class="heatmap-empty-note">Brak dni z utargiem w wybranym okresie.</div>';
         if (pager) {
             pager.hidden = true;
             pager.innerHTML = '';

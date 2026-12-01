@@ -16,6 +16,14 @@ export function createAdminListsPage(config) {
     const searchInput = () => document.getElementById('listSearchInput');
     const monthSelect = () => document.getElementById('listMonthFilter');
 
+    function formatMonthLabel(value) {
+        const [month, year] = String(value).split('.');
+        if (!month || !year) return String(value);
+        const date = new Date(Number(year), Number(month) - 1, 1);
+        const label = date.toLocaleString('pl-PL', { month: 'long', year: 'numeric' });
+        return label.charAt(0).toUpperCase() + label.slice(1);
+    }
+
     function init() {
         populateLocationFilter();
         populateMonthFilter();
@@ -35,7 +43,7 @@ export function createAdminListsPage(config) {
         const months = Array.from(new Set(getAllData().map(report => report.date?.slice(3)).filter(Boolean))).sort().reverse();
         const current = select.value;
         const allOption = months.length > 1 ? '<option value="all">Wszystkie</option>' : '';
-        select.innerHTML = [...months.map(month => `<option value="${month}">${month}</option>`), allOption].join('');
+        select.innerHTML = [...months.map(month => `<option value="${month}">${formatMonthLabel(month)}</option>`), allOption].join('');
         if (months.includes(current)) select.value = current;
     }
 
@@ -108,7 +116,7 @@ export function createAdminListsPage(config) {
 
         container().innerHTML = `
             <section class="${cardClass('admin-category-card admin-list-panel')} ">
-                <div class="admin-product-list admin-list-items">
+                <div class="admin-product-list admin-list-items" tabindex="0" aria-label="Listy raportów">
                     ${reports.map(report => renderListItem(report, selectedListKey)).join('')}
                 </div>
             </section>
@@ -138,12 +146,11 @@ export function createAdminListsPage(config) {
 
         return `
             <button class="admin-product-row admin-list-item ${key === activeKey ? 'is-active' : ''}" type="button" data-list-preview="${escapeHtml(key)}">
-                <span class="material-symbols-rounded drag-handle" aria-hidden="true">receipt_long</span>
+                <span class="material-symbols-rounded admin-list-item__icon" aria-hidden="true">receipt_long</span>
                 <span class="admin-list-item__main">
                     <strong>${escapeHtml(report.date)}</strong>
                     <span>${escapeHtml(report.location)} / ${employeesCount} prac. / ${productsCount} prod.</span>
                 </span>
-                <span class="material-symbols-rounded admin-list-item__chevron" aria-hidden="true">chevron_right</span>
             </button>
         `;
     }
@@ -164,7 +171,7 @@ export function createAdminListsPage(config) {
                     Kopiuj
                 </button>
             </div>
-            <pre class="admin-list-copy-preview">${escapeHtml(text)}</pre>
+            <pre class="admin-list-copy-preview" tabindex="0" aria-label="Podgląd listy">${escapeHtml(text)}</pre>
         `;
     }
 

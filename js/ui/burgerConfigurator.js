@@ -1,4 +1,4 @@
-import { enhanceCustomControls, refreshCustomControls } from './components/customControls.js?v=174';
+import { dialogService, enhanceCustomControls, refreshCustomControls } from './components/customControls.js?v=174';
 
 const BURGER_DATA_URL = 'database/burgers.json?v=60';
 
@@ -32,11 +32,26 @@ export async function setupBurgerConfigurator(root) {
         .map(([id, product]) => `<option value="${id}">${product.label}</option>`)
         .join('');
 
-    root.querySelector('#burgerApplyPreset').addEventListener('click', () => {
+    root.querySelector('#burgerApplyPreset').addEventListener('click', async () => {
+        if (state.items.length) {
+            const confirmed = await dialogService.confirm(
+                'Obecny skład zostanie zastąpiony składnikami presetu. Kontynuować?',
+                'Zastąpić skład?',
+                { destructive: true, confirmLabel: 'Zastąp' }
+            );
+            if (!confirmed) return;
+        }
         applyPreset(state, products, presets, presetSelect.value, sizeSelect.value, sauceSelect.value);
         render();
     });
-    root.querySelector('#burgerReset').addEventListener('click', () => {
+    root.querySelector('#burgerReset').addEventListener('click', async () => {
+        if (!state.items.length) return;
+        const confirmed = await dialogService.confirm(
+            'Usunąć wszystkie składniki z konfiguratora?',
+            'Wyczyścić skład?',
+            { destructive: true, confirmLabel: 'Wyczyść' }
+        );
+        if (!confirmed) return;
         state.items = [];
         render();
     });
@@ -267,7 +282,7 @@ function sortRows(rows, sortKey, sortDir) {
 
 function renderIngredientList(list, products, beefConfig, items, fatRetention, oilAbsorption) {
     if (!items.length) {
-        list.innerHTML = '<div class="burger-empty">Dodaj preset albo pojedyncze składniki.</div>';
+        list.innerHTML = '<div class="burger-empty">Wybierz preset albo dodaj pojedyncze składniki.</div>';
         return;
     }
 
@@ -315,7 +330,7 @@ function renderSummary(summary, totals, state) {
         ['Tłuszcz', `${formatNumber(totals.fat)} g`, 'opacity', 'fat'],
         ['Węgle', `${formatNumber(totals.carbs)} g`, 'grain', 'carbs']
     ].map(([label, value, icon, type]) => `
-        <button class="burger-macro-card burger-macro-card--${type} ${state.sortKey === type ? 'is-sorted' : ''}" type="button" data-sort-key="${type}" aria-label="Sortuj według: ${label}">
+        <button class="burger-macro-card burger-macro-card--${type} ${state.sortKey === type ? 'is-sorted' : ''}" type="button" data-sort-key="${type}" title="Sortuj według: ${label}">
             <span class="material-symbols-rounded" aria-hidden="true">${icon}</span>
             <small>${label}</small>
             <strong>${value}</strong>

@@ -32,7 +32,8 @@ class AdminEmployees {
                     <h3><span class="material-symbols-rounded" aria-hidden="true">groups</span> Ekipa</h3>
                 </div>
                 <button id="saveEmployeesBtn" class="btn-back admin-save-btn ${this.isDirty ? 'has-unsaved-changes' : 'is-clean'}" type="button" ${this.isDirty ? '' : 'disabled'}>
-                    <span class="material-symbols-rounded" aria-hidden="true">save</span> Zapisz
+                    <span class="material-symbols-rounded" aria-hidden="true">${this.isDirty ? 'save' : 'check'}</span>
+                    ${this.isDirty ? 'Zapisz zmiany' : 'Zapisano'}
                 </button>
             </div>
             <form class="employee-add-form" data-action="add-employee">

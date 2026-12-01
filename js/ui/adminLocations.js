@@ -41,7 +41,8 @@ class AdminLocations {
                     <h3><span class="material-symbols-rounded" aria-hidden="true">near_me</span> Punkty</h3>
                 </div>
                 <button id="saveLocationsBtn" class="btn-back admin-save-btn ${this.isDirty ? 'has-unsaved-changes' : 'is-clean'}" type="button" ${this.isDirty ? '' : 'disabled'}>
-                    <span class="material-symbols-rounded" aria-hidden="true">save</span> Zapisz
+                    <span class="material-symbols-rounded" aria-hidden="true">${this.isDirty ? 'save' : 'check'}</span>
+                    ${this.isDirty ? 'Zapisz zmiany' : 'Zapisano'}
                 </button>
             </div>
             <form class="location-add-form" data-action="add-location">

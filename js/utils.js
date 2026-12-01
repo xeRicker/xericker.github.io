@@ -21,6 +21,10 @@ export function formatMoney(amount) {
     return new Intl.NumberFormat('pl-PL', { style: 'currency', currency: 'PLN' }).format(amount);
 }
 
+export function formatDecimal(value, digits = 1) {
+    return Number(value).toFixed(digits).replace('.', ',');
+}
+
 export function parseAmountInput(value) {
     const normalized = String(value ?? '').replace(/\s/g, '').replace(',', '.');
     const amount = Number(normalized);
@@ -34,6 +38,14 @@ export function escapeHtml(value) {
         .replaceAll('>', '&gt;')
         .replaceAll('"', '&quot;')
         .replaceAll("'", '&#039;');
+}
+
+export function normalizeText(value) {
+    return String(value ?? '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/ł/g, 'l');
 }
 
 export function renderMaterialIcon(name, extraClass = '') {

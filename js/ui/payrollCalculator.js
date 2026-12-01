@@ -1,4 +1,4 @@
-import { calculateHours, formatMoney, parseAmountInput, parseLocalDateInput } from '../utils.js';
+import { calculateHours, formatDecimal, formatMoney, parseAmountInput, parseLocalDateInput } from '../utils.js';
 import { reportDateToIso } from '../services/reportDates.js';
 import { enhanceCustomControls, refreshCustomControls, setDateMarkers } from './components/customControls.js?v=174';
 
@@ -40,6 +40,7 @@ export function setupPayrollCalculator(config) {
             field.disabled = !enabled;
             field.closest('.calc-input-group')?.classList.toggle('is-disabled', !enabled);
         });
+        scope().querySelector('.calc-hint')?.classList.toggle('u-hidden', enabled);
         refreshCustomControls(scope());
     };
 
@@ -94,7 +95,7 @@ export function setupPayrollCalculator(config) {
         breakdown.sort((left, right) => left.dateObj - right.dateObj);
 
         resultBox.style.display = 'flex';
-        document.getElementById(resHoursId).innerText = `${totalHours.toFixed(1)} h`;
+        document.getElementById(resHoursId).innerText = `${formatDecimal(totalHours)} h`;
         document.getElementById(resMoneyId).innerText = formatMoney(totalHours * rate);
 
         detailsBox.classList.remove('u-hidden');
@@ -194,11 +195,11 @@ function buildDetailsHtml(breakdown, locationHours, totalHours, rate, showLocati
     const locationEntries = Object.entries(locationHours).sort((left, right) => right[1] - left[1]);
     const maxHours = locationEntries.length ? locationEntries[0][1] : 0;
     const shiftCount = breakdown.length;
-    const employmentPercent = ((totalHours / DEFAULT_MONTH_HOURS) * 100).toFixed(1);
+    const employmentPercent = (totalHours / DEFAULT_MONTH_HOURS) * 100;
     const summaryHtml = locationEntries.map(([location, hours]) => `
         <div class="calc-breakdown-pill ${hours === maxHours && hours > 0 ? 'is-main' : ''}">
             <span>${location}</span>
-            <strong>${hours.toFixed(1)} h</strong>
+            <strong>${formatDecimal(hours)} h</strong>
         </div>
     `).join('');
 
@@ -210,7 +211,7 @@ function buildDetailsHtml(breakdown, locationHours, totalHours, rate, showLocati
             </td>
             <td>${day.location}</td>
             <td><span class="point-pill">${day.shift}</span></td>
-            <td class="val-cell">${day.hours.toFixed(1)} h</td>
+            <td class="val-cell">${formatDecimal(day.hours)} h</td>
             <td class="val-cell">${formatMoney(day.amount)}</td>
         </tr>
     `).join('') : `
@@ -230,15 +231,15 @@ function buildDetailsHtml(breakdown, locationHours, totalHours, rate, showLocati
             </div>
             <div class="calc-breakdown-card">
                 <span class="calc-breakdown-label">Średnio na zmianę</span>
-                <strong>${shiftCount ? (totalHours / shiftCount).toFixed(1) : '0.0'} h</strong>
+                <strong>${shiftCount ? formatDecimal(totalHours / shiftCount) : '0,0'} h</strong>
             </div>
             <div class="calc-breakdown-card">
                 <span class="calc-breakdown-label">% etatu</span>
-                <strong>${employmentPercent}%</strong>
+                <strong>${formatDecimal(employmentPercent)}%</strong>
             </div>
             <div class="calc-breakdown-card">
                 <span class="calc-breakdown-label">Stawka</span>
-                <strong>${rate.toFixed(2)} PLN</strong>
+                <strong>${formatDecimal(rate, 2)} PLN</strong>
             </div>
         </div>
 
@@ -248,10 +249,10 @@ function buildDetailsHtml(breakdown, locationHours, totalHours, rate, showLocati
             <div class="table-head calc-breakdown-head">
                 <div class="section-heading">
                     <h3><span class="material-symbols-rounded" aria-hidden="true">payments</span> Podsumowanie</h3>
-                    <p>${shiftCount} dni / ${totalHours.toFixed(1)} h / ${formatMoney(totalHours * rate)}</p>
+                    <p>${shiftCount} dni / ${formatDecimal(totalHours)} h / ${formatMoney(totalHours * rate)}</p>
                 </div>
             </div>
-            <div class="table-responsive">
+            <div class="table-responsive" role="region" aria-label="Podsumowanie godzin — przewijalna tabela" tabindex="0">
                 <table class="calc-breakdown-table">
                     <thead>
                         <tr>

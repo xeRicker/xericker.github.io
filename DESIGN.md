@@ -98,7 +98,7 @@ components:
     typography: "{typography.label}"
     rounded: "{rounded.pill}"
     padding: "8px 16px"
-    height: "36px"
+    height: "44px"
   button-pill-active:
     backgroundColor: "{colors.grill-orange-fill}"
     textColor: "{colors.charcoal-shell}"
@@ -150,12 +150,12 @@ components:
     backgroundColor: "{colors.lettuce-green}"
     textColor: "{colors.charcoal-shell}"
     rounded: "{rounded.sm}"
-    height: "38px"
+    height: "44px"
   state-switch-off:
-    backgroundColor: "{colors.tomato-red}"
-    textColor: "{colors.charcoal-shell}"
+    backgroundColor: "{colors.charcoal-raised}"
+    textColor: "{colors.bone-muted}"
     rounded: "{rounded.sm}"
-    height: "38px"
+    height: "44px"
   dialog-button-primary:
     backgroundColor: "{colors.grill-orange-fill}"
     textColor: "{colors.charcoal-shell}"
@@ -210,7 +210,7 @@ Every name below maps to a token in `css/theme/palette.css`, which stays the sin
 
 ### Tertiary
 - **Lettuce Green** (#7DCE82) / **Lettuce Deep** (#1D2D1F): success and money. Confirmed product toggles, "target hit", total columns, positive deltas, "all obligations settled".
-- **Tomato Red** (#FF8F82) / **Tomato Deep** (#3A1D18): destructive and negative. Delete actions, disabled/off location switches, negative deltas, failed saves.
+- **Tomato Red** (#FF8F82) / **Tomato Deep** (#3A1D18): destructive and negative. Delete actions, negative deltas, failed saves and archived markers. An "off" switch is a neutral state, not an error, so it uses a raised surface with muted text.
 - **Ticket Blue** (#7AB8FF) / **Ticket Deep** (#1B2838): the neutral informational series. Card payments, "current week", calendar events and protein macros.
 - **Beet Violet** (#C58CFF) and **Iced Cyan** (#9DD9EE): chart series 5 and 7, and staff-identity colours. They never carry meaning of their own; they exist to keep seven employees and five chart series distinguishable.
 
@@ -265,13 +265,13 @@ Two container widths, one rhythm. The generator is a single column capped at **6
 
 Cards are the container primitive on both surfaces: surface background, 12px radius, 1px hairline, 24px padding (16px under 700px). Repeating content inside them uses `repeat(auto-fit, minmax(…)px, 1fr)` grids — 220px for summary tiles, 200px for weekly cards and calculator inputs, 240px for location cards, 170–180px for payment tiles — so columns reflow without media queries. The admin's dashboard uses an explicit `2fr 1fr` split that collapses to one column under 1000px, and the catalog pages use a `380px / 1fr` list-and-preview split that stacks under 760px.
 
-The generator is phone-first: the revenue fields are three columns above 700px and one column below; the product grid is one column becoming two at 768px; time inputs are fixed at 105px so the two clock fields align under a thumb. Its only persistent action is the fixed bottom bar (`.floating-bar`, z-index 90) holding the primary FAB and the reset icon-button, padded with `env(safe-area-inset-bottom)`, with a 100px `.spacer-bottom` so content never hides under it. Touch targets are never below 44px (`--control-height`), with 40px (`--control-h-md`) for compressed admin controls and 36px (`--control-h-sm`) only for week tabs, pagination and chart selects.
+The generator is phone-first: the revenue fields are three columns above 700px and one column below; the product grid is one column becoming two at 768px; time inputs are fixed at 105px so the two clock fields align under a thumb. Its only persistent action is the fixed bottom bar (`.floating-bar`, z-index 90) holding the primary FAB and the reset icon-button, padded with `env(safe-area-inset-bottom)`, with a 100px `.spacer-bottom` so content never hides under it. Touch targets are never below 44px (`--control-height`); only wide-desktop admin controls may compress to 40px.
 
 Breakpoints in use: 440px (admin tabs to one column), 600px (dialogs go full width), 640px / 700px (table and generator density, heatmap gaps tighten to 4px), 760px (admin rows stack, catalog splits collapse), 900px (period bar and header actions stack, load-all grid collapses), 1000px (dashboard to one column).
 
 ### Named Rules
 
-**The 40px Rule.** No interactive target measures under 40×40px. The generator's tabs, quantity steppers and header links sit at 40–46px, its fields and selects at 44–45px, and the FAB and sheet rows at 56px; the admin's compressed week tabs, pagination and chart selects stop at 36px. Icon actions keep a 44px hit area even when the glyph is 20px.
+**The 44px Rule.** No interactive target measures under 44×44px on a touch surface. The generator's tabs, quantity steppers, header links, fields and selects sit at 44–48px, and the FAB and sheet rows at 56px. The admin's compressed controls (week tabs, pagination, chart selects) also stop at 44px below 1024px; on a wide desktop pointer the same controls may compress to 40px. Icon actions keep a 44px hit area even when the glyph is 20px.
 
 **The One Action Bar Rule.** The generator has exactly one persistent action area, the fixed bottom bar. New actions go into a card or the bottom sheet — never a second floating control.
 
@@ -314,12 +314,12 @@ Circles are reserved for three identities: the staff avatar, the location rank, 
 ## Components
 
 ### Buttons
-- **Shape:** 6px radius, 14px/700 label type, no tracking changes between variants. Minimum height 44px, 40px for compressed admin buttons, 36px for week tabs.
+- **Shape:** 6px radius, 14px/700 label type, no tracking changes between variants. Minimum height 44px, 40px only for compressed desktop-only admin controls.
 - **Primary:** Grill Orange Fill with Charcoal Shell text (`--app-text-inverse`). One per view: the generator FAB ("Skopiuj listę"), the cart's add button, dialog confirm, save with unsaved changes. Hover steps to Grill Orange Fill Hover; the save button also gains an ember glow.
 - **Secondary:** Charcoal Raised fill, Hairline border, Warm Bone text — back/admin links, burger actions, "Zobacz wszystkie". Hover raises the step to Charcoal Overlay and the border to Hairline Strong.
 - **Pills:** The tab, week-tab, view-toggle, filter-chip and payment-action family. Inactive: Charcoal Raised with Bone Muted text. Hover: ember border, Warm Bone text, no transform. Active: Grill Orange fill, Charcoal Shell text, `0 4px 15px` ember glow.
 - **Icon actions:** 38–44px square, 6px radius, Charcoal Raised fill, Bone Muted glyph. Hover takes the ember border; `--danger` hover takes the tomato border for delete/remove; `--move` is pre-tinted ember-soft to advertise draggability.
-- **State switches:** filled, not sliding — Lettuce Green ("Włączona"/on) or Tomato Red ("Wyłączona"/off) with inverse text, gold when a third state exists.
+- **State switches:** filled icon buttons. On is Lettuce Green ("Włączona"/"Widoczna") with inverse text; off is the raised surface with muted text, never red, because "off" is a state and not an error. Gold appears only when a third state exists.
 
 ### Chips
 - **Style:** pill, 4px/8px padding, 12px/700 label, Charcoal Raised on Hairline.
@@ -341,8 +341,9 @@ Circles are reserved for three identities: the staff avatar, the location rank, 
 ### Navigation
 - **Header bar:** Charcoal Surface (admin: Charcoal Raised), 12px radius, hairline, 20–24px padding; a 42px rounded-square logo, the 24px ember `h1` wordmark, an optional Bone Muted subtitle line, and one pill action link on the right (`Admin` on the generator, `Wyloguj` in the admin). Under 900px it stacks with the brand block centred.
 - **Generator tabs:** 3-up grid of pills (Lista / Burgery / Wynagrodzenia) — one column under 700px — with the active tab filled ember and glowing. They are a real tablist: each tab carries an `id`, `aria-selected` (kept in sync by the switcher) and `aria-controls`, pointing at panels that carry `role="tabpanel"`, `aria-labelledby` and `tabindex="0"`.
-- **Admin page tabs:** 2-up grid of 6px-radius outlined buttons, one column under 440px, ember-filled when active; the week selector beneath is a scrollable strip of pills inside a raised track.
+- **Admin page tabs:** a single row of 6px-radius buttons, ember-filled when active, content-sized and horizontally scrollable below 900px, equal-width above it. The header above them is compact (brand, two data actions, logout) and may wrap onto two rows on a phone.
 - **Custom controls:** native `select`/`date`/`time` are replaced by `.custom-control` — a raised 6px button with a Bone Dim chevron that opens a Charcoal Overlay popover of rows, or a custom calendar with a 7-column grid, today highlighted in ember, and count markers for days that already have a report.
+- **Catalog save bar:** every catalog panel keeps its title and save state in a sticky 44px row at the top of the card. Clean state reads `Zapisano` as a status; dirty state becomes an ember-filled `Zapisz zmiany` with an ember glow.
 
 ### Dialogs & Overlays
 - **Scrim:** one dim for every layer — `color-mix(in srgb, var(--bg-color) 78%, transparent)` — behind sheets, dialogs, the icon picker and the tooltip.
@@ -361,7 +362,8 @@ Circles are reserved for three identities: the staff avatar, the location rank, 
 ### Signature Components
 - **The burger loader:** the app's only illustration and its loading state on both surfaces — five stacked rounded bars in bun-orange, lettuce-green, cheese-gold, patty-ember and base-orange, floating inside a pulsing ember halo above a 3px indeterminate progress track. It is the one place where the palette is used decoratively, and it is still built from the palette.
 - **Tabular metric tiles:** the admin's reading unit — a 12px kicker label, an icon, a 24px tabular value, and a hint or delta line. State is expressed by the value's colour (ember for revenue, green for totals, gold for watch, Tomato Red for negative) plus a mixed border, never by a background the eye has to decode twice.
-- **The heatmap cell:** a square, 12px-radius cell whose ember mix encodes the day's revenue band, with day-of-month, value, and up to two staff-initial badges; the top two bands add a glow. Empty days are dashed and inert; weekends and holidays are explained by a tooltip that keeps its ember left edge and `--shadow-overlay`.
+- **The heatmap cell:** a square cell, 12px radius, whose ember mix encodes the day's revenue band, with day-of-month, value, and up to two staff-initial badges; cells are 44px tall and capped at 92px wide, and below 480px the numeric value and initials drop out so the day number never clips. The top two bands add a glow. Empty days are dashed and inert; tapping or focusing a day opens the same detail card that hover shows, and weekends/holidays keep the ember left edge and `--shadow-overlay`.
+- **The category header:** icon, text label and product count. The label comes from the catalog's `displayName`; repeated product groups are never icon-only, and the generator offers category chips as a jump bar.
 
 ## Do's and Don'ts
 
@@ -369,7 +371,7 @@ Circles are reserved for three identities: the staff avatar, the location rank, 
 - **Do** pull every colour through the tokens in `css/theme/palette.css`; tint with `color-mix()` against a surface token (e.g. `color-mix(in srgb, var(--primary-color) 14%, var(--surface-raised))`).
 - **Do** use Grill Orange Hover for orange text at body and label sizes, and Grill Orange itself only as a fill, a state or a 24px-and-up heading.
 - **Do** reserve Grill Orange for live state, primary action, selection and success-adjacent emphasis, at roughly a tenth of the screen or less.
-- **Do** keep targets at 40px or larger — 44px for inputs and primary actions, 36px for the admin's compressed controls — and pad fixed edges with `env(safe-area-inset-*)`.
+- **Do** keep targets at 44px or larger on touch surfaces — 44px for inputs, tabs and primary actions, 40px only for compressed desktop-only admin controls — and pad fixed edges with `env(safe-area-inset-*)`.
 - **Do** render every comparable number with `font-variant-numeric: tabular-nums`, and give each value its state through colour plus one hairline, not a filled block.
 - **Do** use pills for anything selectable, 6px for fields and actions, 12px for containers, and dashed borders only for add/empty/archived.
 - **Do** keep depth tonal and flat: change border tone, background step or add an ember/success glow.

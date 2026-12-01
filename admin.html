@@ -35,8 +35,7 @@
 
 <div id="adminTopProgressBar" class="admin-top-progress-bar" hidden></div>
 
-<div class="admin-container">
-
+<main class="admin-container">
     <div class="header-bar animate-enter">
         <div class="header-copy">
             <div class="brand-block brand-block--admin">
@@ -61,49 +60,50 @@
                 <span id="dataLoadInfo" class="admin-load-info" role="status">Załadowane: — / dostępne: — miesięcy</span>
                 <span id="dataLoadStatus" class="admin-load-status" role="alert" hidden></span>
             </div>
-            <a href="index.html" id="adminBackBtn" class="btn-back">
-                <span class="material-symbols-rounded" aria-hidden="true">logout</span>
-                Wyloguj
-            </a>
         </div>
+        <a href="index.html" id="adminBackBtn" class="btn-back">
+            <span class="material-symbols-rounded" aria-hidden="true">logout</span>
+            Wyloguj
+        </a>
     </div>
+
+    <h2 class="u-visually-hidden">Panel administracyjny</h2>
 
     <p id="catalogStatus" class="notice" hidden></p>
 
-    <div class="admin-page-tabs animate-enter delay-1" role="tablist" aria-label="Strony panelu admina">
-        <button class="admin-page-tab is-active" type="button" data-admin-tab="revenue" role="tab" aria-selected="true">
-            <span class="material-symbols-rounded" aria-hidden="true">payments</span>
+    <nav class="admin-page-tabs animate-enter delay-1" aria-label="Strony panelu admina">
+        <button class="admin-page-tab is-active" type="button" data-admin-tab="revenue" aria-current="page">            <span class="material-symbols-rounded" aria-hidden="true">payments</span>
             Utargi
         </button>
-        <button class="admin-page-tab" type="button" data-admin-tab="payments" role="tab" aria-selected="false">
+        <button class="admin-page-tab" type="button" data-admin-tab="payments">
             <span class="material-symbols-rounded" aria-hidden="true">receipt_long</span>
             Opłaty
         </button>
-        <button class="admin-page-tab" type="button" data-admin-tab="payroll" role="tab" aria-selected="false">
+        <button class="admin-page-tab" type="button" data-admin-tab="payroll">
             <span class="material-symbols-rounded" aria-hidden="true">badge</span>
             Wynagrodzenia
         </button>
-        <button class="admin-page-tab" type="button" data-admin-tab="marketing" role="tab" aria-selected="false">
+        <button class="admin-page-tab" type="button" data-admin-tab="marketing">
             <span class="material-symbols-rounded" aria-hidden="true">campaign</span>
             Marketing
         </button>
-        <button class="admin-page-tab" type="button" data-admin-tab="products" role="tab" aria-selected="false">
+        <button class="admin-page-tab" type="button" data-admin-tab="products">
             <span class="material-symbols-rounded" aria-hidden="true">inventory_2</span>
             Produkty
         </button>
-        <button class="admin-page-tab" type="button" data-admin-tab="lists" role="tab" aria-selected="false">
+        <button class="admin-page-tab" type="button" data-admin-tab="lists">
             <span class="material-symbols-rounded" aria-hidden="true">content_paste</span>
             Listy
         </button>
-        <button class="admin-page-tab" type="button" data-admin-tab="employees" role="tab" aria-selected="false">
+        <button class="admin-page-tab" type="button" data-admin-tab="employees">
             <span class="material-symbols-rounded" aria-hidden="true">groups</span>
             Ekipa
         </button>
-        <button class="admin-page-tab" type="button" data-admin-tab="locations" role="tab" aria-selected="false">
+        <button class="admin-page-tab" type="button" data-admin-tab="locations">
             <span class="material-symbols-rounded" aria-hidden="true">near_me</span>
             Punkty
         </button>
-    </div>
+    </nav>
 
     <div class="admin-period-bar animate-enter delay-1" data-admin-page="revenue">
         <div class="admin-period-month">
@@ -199,6 +199,7 @@
                 <h3><span class="material-symbols-rounded" aria-hidden="true">badge</span> Pracownik</h3>
             </div>
         </div>
+        <p class="calc-hint">Wybierz pracownika — stawka i daty odblokują się automatycznie.</p>
         <div class="calc-grid">
             <div class="calc-input-group">
                 <label for="calcEmployee">Wybierz pracownika</label>
@@ -248,7 +249,8 @@
                 <h3><span class="material-symbols-rounded" aria-hidden="true">schedule</span> Godziny</h3>
             </div>
         </div>
-        <div class="table-responsive">
+        <p class="table-scroll-hint">Przewiń w poziomie, aby zobaczyć wszystkie kolumny.</p>
+        <div class="table-responsive" role="region" aria-label="Godziny pracowników — przewijalna tabela" tabindex="0">
             <table id="employeeTable">
                 <thead>
                 <tr>
@@ -285,7 +287,7 @@
                 </label>
                 <label class="admin-filter-field admin-filter-field--search">
                     <span>Szukaj</span>
-                    <input id="listSearchInput" type="search" class="calc-input" placeholder="Data, punkt lub liczba produktów" aria-label="Szukaj listy, daty lub punktu">
+                    <input id="listSearchInput" type="search" class="calc-input" placeholder="Data, punkt, produkty" aria-label="Szukaj listy, daty lub punktu">
                 </label>
             </div>
         </div>
@@ -299,7 +301,8 @@
             </div>
         </div>
         <div id="loading" class="daily-report-loading"><span class="material-symbols-rounded" aria-hidden="true">progress_activity</span> Ładowanie danych…</div>
-        <div class="table-responsive">
+        <p class="table-scroll-hint">Przewiń w poziomie, aby zobaczyć wszystkie kolumny.</p>
+        <div class="table-responsive" role="region" aria-label="Lista utargów — przewijalna tabela" tabindex="0">
             <table id="revenueTable" style="display:none;">
                 <thead>
                 <tr>
@@ -316,7 +319,7 @@
         </div>
         <div id="revenueTablePager" class="admin-pager" hidden></div>
     </div>
-</div>
+</main>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
 <script type="module" src="js/admin.js?v=213"></script>

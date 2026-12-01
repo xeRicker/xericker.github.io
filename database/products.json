@@ -20,7 +20,8 @@
           "type": "toggle",
           "enabled": true
         }
-      ]
+      ],
+      "displayName": "Dodatki Drwal"
     },
     {
       "id": "category-muwhm6ib-tfocg8",
@@ -40,7 +41,8 @@
           "type": "quantity",
           "enabled": true
         }
-      ]
+      ],
+      "displayName": "Dodatki Cheeser"
     },
     {
       "id": "category-1",
@@ -72,7 +74,8 @@
           "type": "toggle",
           "enabled": true
         }
-      ]
+      ],
+      "displayName": "Mięso"
     },
     {
       "id": "category-2",
@@ -110,7 +113,8 @@
           "type": "toggle",
           "enabled": true
         }
-      ]
+      ],
+      "displayName": "Warzywa"
     },
     {
       "id": "category-3",
@@ -136,7 +140,8 @@
           "type": "toggle",
           "enabled": true
         }
-      ]
+      ],
+      "displayName": "Sery i majonez"
     },
     {
       "id": "category-4",
@@ -174,7 +179,8 @@
           "type": "toggle",
           "enabled": true
         }
-      ]
+      ],
+      "displayName": "Smażone"
     },
     {
       "id": "category-5",
@@ -188,7 +194,8 @@
           "type": "quantity",
           "enabled": true
         }
-      ]
+      ],
+      "displayName": "Pieczywo"
     },
     {
       "id": "category-6",
@@ -226,7 +233,8 @@
           "type": "toggle",
           "enabled": true
         }
-      ]
+      ],
+      "displayName": "Przyprawy"
     },
     {
       "id": "category-7",
@@ -270,7 +278,8 @@
           "type": "toggle",
           "enabled": true
         }
-      ]
+      ],
+      "displayName": "Sosy"
     },
     {
       "id": "category-8",
@@ -296,7 +305,8 @@
           "type": "toggle",
           "enabled": true
         }
-      ]
+      ],
+      "displayName": "Dodatki Zbój"
     },
     {
       "id": "category-9",
@@ -328,7 +338,8 @@
           "type": "toggle",
           "enabled": true
         }
-      ]
+      ],
+      "displayName": "Napoje"
     },
     {
       "id": "category-10",
@@ -402,7 +413,8 @@
           "type": "toggle",
           "enabled": true
         }
-      ]
+      ],
+      "displayName": "Tortille i opakowania"
     },
     {
       "id": "category-11",
@@ -434,7 +446,8 @@
           "type": "toggle",
           "enabled": true
         }
-      ]
+      ],
+      "displayName": "Środki czystości"
     },
     {
       "id": "category-12",
@@ -478,7 +491,8 @@
           "type": "toggle",
           "enabled": true
         }
-      ]
+      ],
+      "displayName": "Biuro i drobne"
     }
   ]
 }

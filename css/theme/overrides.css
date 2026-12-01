@@ -664,7 +664,7 @@ tbody tr:hover td,
     }
 }
 
-.admin-page { display: none; overflow-x: hidden; }
+.admin-page { display: none; overflow-x: clip; }
 
 .header-bar,
 .card,
@@ -1035,15 +1035,15 @@ a:focus-visible,
 .burger-primary-action,
 .burger-secondary-action,
 .custom-control__button {
-    min-height: var(--control-h-md);
+    min-height: var(--tap-min);
 }
 
 .burger-primary-action,
 .burger-secondary-action { min-height: var(--control-height); }
 
-.week-tab { min-height: var(--control-h-sm); }
-.admin-pager__btn { width: var(--control-h-sm); height: var(--control-h-sm); min-height: var(--control-h-sm); }
-.payments-add-btn { min-height: var(--control-h-md); }
+.week-tab { min-height: var(--tap-min); }
+.admin-pager__btn { width: var(--tap-min); height: var(--tap-min); min-height: var(--tap-min); }
+.payments-add-btn { min-height: var(--tap-min); }
 
 .btn-admin .material-symbols-rounded,
 .btn-back .material-symbols-rounded,
@@ -1246,9 +1246,9 @@ select,
     color: var(--app-text-inverse);
 }
 .state-switch.is-off {
-    background: var(--danger-color);
-    border-color: var(--danger-color);
-    color: var(--app-text-inverse);
+    background: var(--surface-raised);
+    border-color: var(--border-color);
+    color: var(--text-secondary);
 }
 
 .icon-action {
@@ -1262,9 +1262,9 @@ select,
     min-height: var(--control-height);
 }
 .type-switch.is-toggle {
-    background: var(--primary-fill);
-    border-color: var(--primary-fill);
-    color: var(--app-text-inverse);
+    background: var(--surface-raised);
+    border-color: var(--border-focused);
+    color: var(--text-primary);
 }
 .type-switch.is-quantity {
     background: color-mix(in srgb, var(--app-chart-3) 16%, var(--surface-raised));
@@ -1274,8 +1274,8 @@ select,
 
 .admin-save-btn.is-clean,
 .admin-save-btn:disabled {
-    background: var(--surface-raised);
-    border-color: var(--border-color);
+    background: transparent;
+    border-color: transparent;
     color: var(--text-muted);
 }
 .admin-save-btn.has-unsaved-changes {
@@ -1297,7 +1297,7 @@ select,
 .calc-breakdown-pill.is-main {
     border-color: color-mix(in srgb, var(--primary-color) 48%, var(--border-color));
     background: color-mix(in srgb, var(--primary-color) 12%, var(--surface-raised));
-    color: var(--primary-hover);
+    color: var(--text-primary);
 }
 
 .product-card { border-color: var(--border-color); }
@@ -1336,7 +1336,7 @@ select,
 .admin-load-all-wrap { grid-template-columns: 178px 178px; }
 
 .admin-load-range select {
-    min-height: var(--control-h-md);
+    min-height: var(--tap-min);
     padding: 8px 24px 8px 12px;
     font-size: var(--font-size-base);
 }
@@ -1345,7 +1345,7 @@ select,
 .admin-load-all-btn:hover,
 .admin-load-all-btn:disabled,
 .admin-load-all-btn.is-clean:hover {
-    min-height: var(--control-h-md);
+    min-height: var(--tap-min);
     transform: none;
     background: var(--surface-raised);
     border-color: var(--border-color);
@@ -1412,30 +1412,43 @@ button:disabled:hover,
 
 .admin-load-range .custom-control__button,
 .admin-month-select .custom-control__button {
-    min-height: var(--control-h-md);
+    min-height: var(--tap-min);
     padding: 8px 12px;
     border-radius: var(--radius-sm);
     font-size: var(--font-size-base);
 }
 
 .chart-control-field .custom-control__button {
-    min-height: var(--control-h-sm);
-    padding: 8px 8px;
+    min-height: var(--tap-min);
+    padding: 8px 10px;
     border-radius: var(--radius-sm);
     font-size: var(--font-size-xs);
+}
+
+.custom-dialog__button--danger,
+.custom-dialog__button--danger:hover {
+    background: var(--danger-color);
+    border-color: var(--danger-color);
+    color: var(--app-text-inverse);
 }
 
 @media (max-width: 900px) {
     .admin-load-all-wrap {
         width: 100%;
-        grid-template-columns: 1fr;
-        grid-template-areas: "range" "button" "info";
-        align-items: stretch;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "range button" "info info";
+        align-items: center;
     }
+
     .admin-load-range { width: 100%; min-width: 0; }
-    .admin-load-all-btn { width: 100%; min-width: 0; }
+
+    .admin-load-all-btn {
+        width: auto;
+        min-width: max-content;
+    }
+
     .admin-load-info { text-align: left; }
-    .header-actions { justify-content: flex-start; }
+    .header-actions { justify-content: stretch; }
 }
 
 .generator-tab.is-active,
@@ -1449,8 +1462,7 @@ button:disabled:hover,
 .admin-save-btn.has-unsaved-changes,
 .burger-primary-action,
 .payment-action--primary,
-.custom-dialog__button--primary,
-.type-switch.is-toggle {
+.custom-dialog__button--primary {
     background: var(--primary-fill);
     border-color: var(--primary-fill);
     color: var(--app-text-inverse);
@@ -1461,4 +1473,20 @@ button:disabled:hover,
 .burger-primary-action:hover {
     background: var(--primary-fill-hover);
     border-color: var(--primary-fill-hover);
+}
+
+.custom-dialog__button--danger,
+.custom-dialog__button--danger:hover {
+    background: var(--danger-color);
+    border-color: var(--danger-color);
+    color: var(--app-text-inverse);
+}
+
+@media (max-width: 400px) {
+    .admin-load-range .custom-control__button {
+        min-height: var(--tap-min);
+        padding-inline: 8px;
+        gap: 6px;
+        font-size: 12px;
+    }
 }

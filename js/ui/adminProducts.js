@@ -1,6 +1,6 @@
 import { apiService } from '../services/api.js?v=173';
 import { createId, loadProductCatalog, normalizeProductCatalog } from '../services/products.js?v=162';
-import { escapeHtml, renderMaterialIcon } from '../utils.js';
+import { escapeHtml, normalizeText, renderMaterialIcon } from '../utils.js';
 import { dialogService, enhanceCustomControls } from './components/customControls.js?v=174';
 import { noticeService } from './components/notice.js?v=103';
 import { cardClass } from './components/Card.js';
@@ -18,6 +18,8 @@ class AdminProducts {
         this.animatedKind = '';
         this.savedSnapshot = '';
         this.isDirty = false;
+        this.collapsed = new Set();
+        this.query = '';
     }
 
     async init(container) {
@@ -37,9 +39,32 @@ class AdminProducts {
     bindEvents() {
         this.container.addEventListener('click', event => this.handleClick(event));
         this.container.addEventListener('submit', event => this.handleSubmit(event));
+        this.container.addEventListener('input', event => {
+            if (event.target.id === 'adminProductSearch') this.applySearch(event.target.value);
+        });
         setupProductDrag(this.container, {
             onProductsDropped: (productId, categoryId) => this.applyProductOrder(productId, categoryId),
             onCategoriesDropped: categoryId => this.applyCategoryOrder(categoryId)
+        });
+    }
+
+    applySearch(value) {
+        this.query = value;
+        const query = normalizeText(value.trim());
+        const list = this.container.querySelector('.admin-category-list');
+        if (!list) return;
+        list.classList.toggle('is-searching', Boolean(query));
+
+        list.querySelectorAll('.admin-category-card').forEach(card => {
+            const title = card.querySelector('.admin-category-title h4')?.textContent || '';
+            const titleMatches = Boolean(query) && normalizeText(title).includes(query);
+            let visible = 0;
+            card.querySelectorAll('.admin-product-row').forEach(row => {
+                const matches = !query || titleMatches || normalizeText(row.textContent).includes(query);
+                row.classList.toggle('is-filtered-out', !matches);
+                if (matches) visible += 1;
+            });
+            card.classList.toggle('is-filtered-out', Boolean(query) && visible === 0);
         });
     }
 
@@ -71,8 +96,8 @@ class AdminProducts {
                     <h3><span class="material-symbols-rounded" aria-hidden="true">inventory_2</span> Produkty</h3>
                 </div>
                 <button id="saveProductsBtn" class="btn-back admin-save-btn ${this.isDirty ? 'has-unsaved-changes' : 'is-clean'}" type="button" ${this.isDirty ? '' : 'disabled'}>
-                    <span class="material-symbols-rounded" aria-hidden="true">save</span>
-                    Zapisz
+                    <span class="material-symbols-rounded" aria-hidden="true">${this.isDirty ? 'save' : 'check'}</span>
+                    ${this.isDirty ? 'Zapisz zmiany' : 'Zapisano'}
                 </button>
             </div>
 
@@ -85,6 +110,16 @@ class AdminProducts {
                 <button class="chart-btn active" type="submit">+ Kategoria</button>
             </form>
 
+            <div class="admin-products-tools">
+                <label class="admin-filter-field admin-filter-field--search">
+                    <span>Szukaj</span>
+                    <input id="adminProductSearch" type="search" class="calc-input" placeholder="Produkt lub kategoria" value="${escapeHtml(this.query)}" aria-label="Szukaj produktu lub kategorii">
+                </label>
+                <button class="btn-back admin-collapse-all" type="button" data-action="toggle-all-categories">
+                    ${this.catalog.categories.length && this.catalog.categories.every(category => this.collapsed.has(category.id)) ? 'Rozwiń wszystkie' : 'Zwiń wszystkie'}
+                </button>
+            </div>
+
             <div class="admin-category-list">
                 ${this.catalog.categories.map((category, index) => this.renderCategory(category, index)).join('')}
             </div>
@@ -92,23 +127,29 @@ class AdminProducts {
         this.animatedId = '';
         this.animatedKind = '';
         enhanceCustomControls(this.container);
+        if (this.query) this.applySearch(this.query);
     }
 
     renderCategory(category, categoryIndex) {
         const categoryCount = this.catalog.categories.length;
         const isLanded = this.animatedKind === 'category' && category.id === this.animatedId;
+        const title = category.displayName || category.name;
+        const isCollapsed = this.collapsed.has(category.id);
         return `
-            <section class="${cardClass(`admin-category-card ${category.enabled ? '' : 'is-disabled'} ${isLanded ? 'is-landed' : ''}`)}" data-category-id="${category.id}">
+            <section class="${cardClass(`admin-category-card ${category.enabled ? '' : 'is-disabled'} ${isLanded ? 'is-landed' : ''} ${isCollapsed ? 'is-collapsed' : ''}`)}" data-category-id="${category.id}">
                 <div class="admin-category-head">
                     <div class="admin-category-title">
                         <span class="drag-handle drag-handle--category material-symbols-rounded" draggable="true" data-category-drag="${category.id}" role="button" tabindex="0" title="Przeciągnij, aby zmienić kolejność kategorii" aria-label="Przeciągnij, aby zmienić kolejność kategorii">drag_indicator</span>
                         ${renderMaterialIcon(category.icon, 'category-icon')}
                         <div>
-                            <h4>${escapeHtml(category.name)}</h4>
+                            <h4>${escapeHtml(title)}</h4>
                             <span>${category.items.length} produktów</span>
                         </div>
                     </div>
                     <div class="admin-row-actions">
+                        <button class="icon-action category-collapse" type="button" data-action="toggle-category-collapse" aria-expanded="${isCollapsed ? 'false' : 'true'}" aria-label="${isCollapsed ? 'Rozwiń kategorię' : 'Zwiń kategorię'}" title="${isCollapsed ? 'Rozwiń kategorię' : 'Zwiń kategorię'}">
+                            ${renderMaterialIcon(isCollapsed ? 'expand_more' : 'expand_less')}
+                        </button>
                         ${this.renderMoveButton('move-category-up', 'keyboard_arrow_up', 'Przesuń kategorię wyżej', categoryIndex === 0)}
                         ${this.renderMoveButton('move-category-down', 'keyboard_arrow_down', 'Przesuń kategorię niżej', categoryIndex === categoryCount - 1)}
                         <button class="state-switch ${category.enabled ? 'is-on' : 'is-off'}" type="button" data-action="toggle-category" title="Włącz/wyłącz kategorię">
@@ -188,6 +229,8 @@ class AdminProducts {
 
         const snapshotBefore = this.serializeCatalog();
         if (action === 'toggle-category') this.toggleCategory(event);
+        if (action === 'toggle-category-collapse') this.toggleCategoryCollapse(event);
+        if (action === 'toggle-all-categories') this.toggleAllCategories();
         if (action === 'move-category-up') this.moveCategory(event, -1);
         if (action === 'move-category-down') this.moveCategory(event, 1);
         if (action === 'delete-category') await this.deleteCategory(event);
@@ -216,9 +259,11 @@ class AdminProducts {
 
         const formData = new FormData(event.target);
         if (action === 'add-category') {
+            const name = formData.get('name').trim();
             const category = {
                 id: createId('category'),
-                name: formData.get('name').trim(),
+                name,
+                displayName: name,
                 icon: formData.get('icon')?.trim() || DEFAULT_ICON,
                 enabled: true,
                 items: []
@@ -273,6 +318,22 @@ class AdminProducts {
         if (category) category.enabled = !category.enabled;
     }
 
+    toggleCategoryCollapse(event) {
+        const category = this.findEventCategory(event);
+        if (!category) return;
+        if (this.collapsed.has(category.id)) this.collapsed.delete(category.id);
+        else this.collapsed.add(category.id);
+    }
+
+    toggleAllCategories() {
+        const categories = this.catalog.categories;
+        const allCollapsed = categories.length > 0 && categories.every(category => this.collapsed.has(category.id));
+        categories.forEach(category => {
+            if (allCollapsed) this.collapsed.delete(category.id);
+            else this.collapsed.add(category.id);
+        });
+    }
+
     moveCategory(event, direction) {
         const category = this.findEventCategory(event);
         if (!category) return;
@@ -283,7 +344,8 @@ class AdminProducts {
     async deleteCategory(event) {
         const category = this.findEventCategory(event);
         if (!category) return;
-        const confirmed = await dialogService.confirm(`Usunąć kategorię "${category.name}" razem z produktami?`, 'Usuń kategorię', { destructive: true, confirmLabel: 'Usuń' });
+        const title = category.displayName || category.name;
+        const confirmed = await dialogService.confirm(`Usunąć kategorię „${title}” razem z produktami?`, 'Usuń kategorię', { destructive: true, confirmLabel: 'Usuń' });
         if (!confirmed) return;
         this.catalog.categories = this.catalog.categories.filter(item => item.id !== category.id);
     }
@@ -291,8 +353,9 @@ class AdminProducts {
     async editCategory(event) {
         const category = this.findEventCategory(event);
         if (!category) return;
-        const name = await dialogService.prompt('Nazwa kategorii', 'Edytuj kategorię', { value: category.name });
-        if (name) category.name = name.trim();
+        const current = category.displayName || category.name;
+        const name = await dialogService.prompt('Nazwa kategorii w panelu i w generatorze', 'Edytuj kategorię', { value: current });
+        if (name) category.displayName = name.trim();
     }
 
     async editCategoryIcon(event) {

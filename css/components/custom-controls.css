@@ -23,7 +23,7 @@
 .field-clearable > input {
     width: 100%;
     min-width: 0;
-    padding-right: 24px;
+    padding-right: 52px;
 }
 
 .field-clearable__clear {
@@ -51,9 +51,22 @@
     font-size: var(--icon-size);
 }
 
+.field-clearable__clear::before {
+    content: "cancel";
+    font-family: 'Material Symbols Rounded';
+    font-size: var(--icon-size);
+    font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    line-height: 1;
+}
+
 .field-clearable__clear:hover,
 .field-clearable__clear:focus-visible {
     color: var(--text-primary);
+}
+
+.calc-input-group.is-disabled .field-clearable__clear,
+fieldset:disabled .field-clearable__clear {
+    display: none;
 }
 
 .custom-control {
@@ -92,7 +105,7 @@
 
 .custom-control.is-disabled .custom-control__button,
 .custom-control__button:disabled {
-    opacity: .55;
+    opacity: .75;
     cursor: not-allowed;
 }
 
@@ -112,6 +125,14 @@
     color: var(--text-muted);
     flex: 0 0 auto;
     font-size: 18px;
+}
+
+.custom-control__chevron::before {
+    content: attr(data-icon);
+    font-family: 'Material Symbols Rounded';
+    font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    font-size: inherit;
+    line-height: 1;
 }
 
 .custom-control__popover {

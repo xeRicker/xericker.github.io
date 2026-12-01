@@ -4,7 +4,7 @@ import { uiShared } from './ui/shared.js?v=3';
 import { storageService } from './services/storage.js';
 import { apiService } from './services/api.js?v=173';
 import { calculateCashDesk } from './services/revenue.js';
-import { getFormattedDate, parseAmountInput } from './utils.js';
+import { escapeHtml, formatMoney, getFormattedDate, normalizeText, parseAmountInput } from './utils.js';
 import { setupPayrollCalculator } from './ui/payrollCalculator.js?v=168';
 import { dialogService, enhanceCustomControls, refreshCustomControls } from './ui/components/customControls.js?v=174';
 import { getActiveProductCatalog, loadProductCatalog } from './services/products.js?v=162';
@@ -42,6 +42,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     mainRender.renderEmployees(document.getElementById('employees'), getActiveEmployees(employeeCatalog), EMPLOYEE_COLORS, TIME_PRESETS);
     mainRender.renderProducts(document.getElementById('products'), productCatalog);
     mainRender.renderLocations(document.getElementById('locationOptions'), getSelectableLocations(locationCatalog));
+    renderCategoryNav();
+    setupProductSearch();
+    renderReportDate();
     enhanceCustomControls();
     restoreState();
     setupEvents();
@@ -63,6 +66,58 @@ function setupEvents() {
     document.getElementById('locationOptions').addEventListener('click', handleLocationChoice);
     document.getElementById('locationOverlay').addEventListener('click', uiShared.closeModals);
     document.querySelector('[data-close-location-overlay]')?.addEventListener('click', uiShared.closeModals);
+    document.querySelector('[data-close-success]')?.addEventListener('click', uiShared.closeModals);
+}
+
+function renderReportDate() {
+    const target = document.getElementById('reportDate');
+    if (!target) return;
+    target.innerHTML = `Raport z ${getFormattedDate()}<span class="brand-date__hint"> · szkic do 23:59</span>`;
+}
+
+function renderCategoryNav() {
+    const chips = document.getElementById('categoryChips');
+    if (!chips) return;
+    chips.innerHTML = productCatalog.categories.map((category, index) => {
+        const label = category.displayName || category.name || `Kategoria ${index + 1}`;
+        return `<button class="category-chip" type="button" data-category-index="${index}">${escapeHtml(label)}</button>`;
+    }).join('');
+    chips.hidden = productCatalog.categories.length === 0;
+    chips.addEventListener('click', event => {
+        const chip = event.target.closest('[data-category-index]');
+        if (!chip) return;
+        document.getElementById(`category-${chip.dataset.categoryIndex}`)
+            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+}
+
+function setupProductSearch() {
+    const input = document.getElementById('productSearch');
+    if (!input) return;
+    input.addEventListener('input', applyProductFilter);
+}
+
+function applyProductFilter() {
+    const query = normalizeText(document.getElementById('productSearch')?.value.trim());
+    let total = 0;
+
+    productCatalog.categories.forEach((category, index) => {
+        const grid = document.querySelector(`.products-grid[data-category-index="${index}"]`);
+        if (!grid) return;
+        let visible = 0;
+        grid.querySelectorAll('.product-card').forEach(card => {
+            const matches = !query || normalizeText(card.dataset.name).includes(query);
+            card.classList.toggle('is-filtered-out', !matches);
+            if (matches) visible += 1;
+        });
+        total += visible;
+        grid.classList.toggle('is-filtered-out', visible === 0);
+        document.querySelector(`.category-header[data-category-index="${index}"]`)
+            ?.classList.toggle('is-filtered-out', visible === 0);
+    });
+
+    const empty = document.getElementById('productSearchEmpty');
+    if (empty) empty.hidden = total > 0;
 }
 
 async function openLocationSheet() {
@@ -70,6 +125,11 @@ async function openLocationSheet() {
     if (!locations.length) {
         await dialogService.warning('Brak punktów z włączoną widocznością. Dodaj punkt w panelu admina (zakładka Punkty).', 'Nie ma punktu do wyboru');
         return;
+    }
+    const summary = document.getElementById('locationSheetSummary');
+    if (summary) {
+        const revenue = parseAmountInput(document.getElementById('revenueInput').value);
+        summary.textContent = `Raport z ${getFormattedDate()} · utarg ${formatMoney(revenue)}`;
     }
     uiShared.showModal('locationSheet');
 }
@@ -313,7 +373,7 @@ function setReportBusy(busy) {
     if (!button) return;
     button.disabled = busy;
     button.setAttribute('aria-busy', busy ? 'true' : 'false');
-    button.querySelector('span').textContent = busy ? 'Zapisuję…' : 'Skopiuj listę';
+    button.querySelector('span').textContent = busy ? 'Zapisuję…' : 'Zapisz i skopiuj';
     const status = document.getElementById('generatorStatus');
     if (status) status.textContent = busy ? 'Zapisywanie raportu…' : '';
 }

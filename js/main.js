@@ -2,7 +2,7 @@ import { EMPLOYEE_COLORS, TIME_PRESETS } from './config/data.js';
 import { mainRender } from './ui/mainRender.js?v=165';
 import { uiShared } from './ui/shared.js?v=5';
 import { storageService } from './services/storage.js';
-import { apiService } from './services/api.js?v=175';
+import { apiService } from './services/api.js?v=176';
 import { calculateCashDesk } from './services/revenue.js';
 import { escapeHtml, getFormattedDate, normalizeText, parseAmountInput } from './utils.js';
 import { setupPayrollCalculator } from './ui/payrollCalculator.js?v=169';
@@ -12,7 +12,7 @@ import { getActiveEmployees, getEmployeeDisplayName, isEmployeeVisible, loadEmpl
 import { getSelectableLocations, loadLocationCatalog } from './services/locations.js?v=168';
 import { buildListText } from './services/listFormatter.js';
 import { setupBurgerConfigurator } from './ui/burgerConfigurator.js?v=165';
-import { createAttachmentFields } from './ui/generatorAttachments.js?v=1';
+import { createAttachmentFields } from './ui/generatorAttachments.js?v=2';
 import { needsAdminAccess, requestAdminAccess, saveAdminAccess } from './services/adminAccess.js?v=103';
 import { noticeService } from './ui/components/notice.js?v=103';
 
@@ -423,7 +423,8 @@ async function generateList() {
     const listText = buildListText(data, productCatalog, employeeCatalog);
     setListBusy(true);
     try {
-        if (await apiService.checkFileExists(selectedLocation.name, date, selectedLocation.path)) {
+        const existingReport = await apiService.fetchReport(selectedLocation.name, date, selectedLocation.path);
+        if (existingReport) {
             const overwrite = await dialogService.confirm(
                 `Lista dla ${selectedLocation.name} z ${date} już istnieje. Nadpisać?`,
                 'Nadpisać listę?',
@@ -433,14 +434,14 @@ async function generateList() {
         }
 
         const photos = attachmentFields?.getSelectedPhotos() || [];
-        if (photos.length) {
-            data.attachments = {};
-            for (const photo of photos) {
-                const path = `database/attachments/${selectedLocation.path}/${date}/${photo.fileName}`;
-                await apiService.saveAttachment(path, photo.blob);
-                data.attachments[photo.key] = path;
-            }
+        const attachments = { ...(existingReport?.attachments || {}) };
+        (attachmentFields?.getTouchedKeys() || []).forEach(key => delete attachments[key]);
+        for (const photo of photos) {
+            const path = `database/attachments/${selectedLocation.path}/${date}/${photo.fileName}`;
+            await apiService.saveAttachment(path, photo.blob);
+            attachments[photo.key] = path;
         }
+        if (Object.keys(attachments).length) data.attachments = attachments;
 
         await apiService.saveReport(data, selectedLocation.path);
         uiShared.showSuccess(listText);

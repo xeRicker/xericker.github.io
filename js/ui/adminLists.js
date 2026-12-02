@@ -1,7 +1,7 @@
 import { buildListText } from '../services/listFormatter.js';
 import { getListKey, getListTimestamp } from '../services/listDates.js';
 import { getPanelLocations } from '../services/locations.js?v=168';
-import { apiService } from '../services/api.js?v=175';
+import { apiService } from '../services/api.js?v=176';
 import { copyText, escapeHtml } from '../utils.js';
 import { cardClass } from './components/Card.js';
 import { dialogService } from './components/dialogService.js?v=3';

@@ -10,6 +10,7 @@ const CATEGORIES = {
 
 export function createAttachmentFields() {
     const state = new Map();
+    const touched = new Set();
     const controls = [];
 
     document.querySelectorAll('[data-attachment]').forEach(field => {
@@ -78,6 +79,7 @@ export function createAttachmentFields() {
         if (previous) URL.revokeObjectURL(previous.url);
 
         const url = URL.createObjectURL(blob);
+        touched.add(control.key);
         state.set(control.key, { blob, url });
         control.preview.innerHTML = `<img src="${url}" alt="Zdjęcie: ${escapeHtml(control.label)}">`;
         control.preview.hidden = false;
@@ -92,6 +94,7 @@ export function createAttachmentFields() {
     function clearControl(control) {
         const previous = state.get(control.key);
         if (previous) URL.revokeObjectURL(previous.url);
+        touched.add(control.key);
         state.delete(control.key);
         control.preview.hidden = true;
         control.preview.innerHTML = '';
@@ -111,8 +114,12 @@ export function createAttachmentFields() {
                 blob: value.blob
             }));
         },
+        getTouchedKeys() {
+            return Array.from(touched);
+        },
         reset() {
             controls.forEach(clearControl);
+            touched.clear();
         }
     };
 }

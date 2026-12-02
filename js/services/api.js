@@ -45,22 +45,23 @@ class ApiService {
         return folder || String(data?.location || '').toLowerCase();
     }
 
-    async checkFileExists(location, date, folder) {
+    async fetchReport(location, date, folder) {
         const directory = this.getLocationFolder({ location }, folder);
+        const filePath = `database/${directory}/${date}.json`;
         if (isLocalhost()) {
-            const localPath = `database/${directory}/${date}.json`;
-            try {
-                const response = await fetch(localPath, { method: 'HEAD' });
-                return response.ok;
-            } catch {
-                return false;
-            }
+            const response = await fetch(filePath, { cache: 'no-store' });
+            if (response.status === 404) return null;
+            if (!response.ok) throw new Error(`Nie udało się odczytać listy ${filePath} (HTTP ${response.status}).`);
+            return response.json();
         }
-        const url = `${this.baseUrl}database/${directory}/${date}.json`;
-        const response = await this.fetchGithub(url, { method: 'GET', headers: this.headers }, `database/${directory}/${date}.json`);
-        if (response.status === 404) return false;
-        if (!response.ok) throw await this.createGithubApiError(response, `database/${directory}/${date}.json`);
-        return true;
+
+        const url = `${this.baseUrl}${filePath}`;
+        const response = await this.fetchGithub(url, { method: 'GET', headers: this.headers }, filePath);
+        if (response.status === 404) return null;
+        if (!response.ok) throw await this.createGithubApiError(response, filePath);
+        const file = await response.json();
+        if (!file.content) return null;
+        return JSON.parse(decodeURIComponent(escape(atob(file.content))));
     }
 
     async saveReport(data, folder) {

@@ -1,4 +1,4 @@
-import { apiService } from '../services/api.js?v=175';
+import { apiService } from '../services/api.js?v=176';
 import { createId, loadProductCatalog, normalizeProductCatalog } from '../services/products.js?v=162';
 import { escapeHtml, normalizeText, renderMaterialIcon } from '../utils.js';
 import { dialogService, enhanceCustomControls } from './components/customControls.js?v=176';

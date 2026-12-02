@@ -1,4 +1,4 @@
-import { apiService } from './api.js?v=175';
+import { apiService } from './api.js?v=176';
 
 export const DEFAULT_LOCATIONS = [
     { name: 'Oświęcim', path: 'oświęcim', enabled: true, stats: true, deleted: false, aliases: [] },

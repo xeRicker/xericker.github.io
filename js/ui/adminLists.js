@@ -215,7 +215,7 @@ export function createAdminListsPage(config) {
 
         const url = `${apiService.getAttachmentUrl(path)}?v=${Date.now()}`;
         await dialogService.content(
-            `<img class="admin-list-attachment__full" src="${escapeHtml(url)}" alt="${item.label}">`,
+            `<div class="admin-list-attachment__stage"><img class="admin-list-attachment__full" src="${escapeHtml(url)}" alt="${item.label}"></div>`,
             item.label,
             { actions: [{ label: 'Zamknij', value: true, primary: true }] }
         );

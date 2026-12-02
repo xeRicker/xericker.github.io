@@ -914,12 +914,22 @@
     box-shadow: var(--focus-ring);
 }
 
-.admin-list-attachment__full {
-    display: block;
-    max-width: min(80vw, 720px);
-    max-height: 70vh;
-    object-fit: contain;
+.admin-list-attachment__stage {
+    position: relative;
+    width: 100%;
+    height: min(60vh, 520px);
+    overflow: hidden;
     border-radius: var(--radius-sm);
+    background: var(--bg-color);
+}
+
+.admin-list-attachment__full {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
 }
 
 @media (max-width: 700px) {

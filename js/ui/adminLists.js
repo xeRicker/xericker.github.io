@@ -1,9 +1,16 @@
 import { buildListText } from '../services/listFormatter.js';
 import { getListKey, getListTimestamp } from '../services/listDates.js';
 import { getPanelLocations } from '../services/locations.js?v=168';
+import { apiService } from '../services/api.js?v=175';
 import { copyText, escapeHtml } from '../utils.js';
 import { cardClass } from './components/Card.js';
+import { dialogService } from './components/dialogService.js?v=3';
 import { noticeService } from './components/notice.js?v=103';
+
+const ATTACHMENTS = [
+    { key: 'meat', label: 'Mięso' },
+    { key: 'buns', label: 'Bułki' }
+];
 
 export function createAdminListsPage(config) {
     let selectedListKey = null;
@@ -85,9 +92,15 @@ export function createAdminListsPage(config) {
         container().addEventListener('click', async event => {
             const previewButton = event.target.closest('[data-list-preview]');
             const copyButton = event.target.closest('[data-list-copy]');
+            const attachmentButton = event.target.closest('[data-list-attachment]');
             if (previewButton) {
                 selectedListKey = previewButton.dataset.listPreview;
                 render();
+                return;
+            }
+
+            if (attachmentButton) {
+                await showAttachment(findListByKey(selectedListKey), attachmentButton.dataset.listAttachment);
                 return;
             }
 
@@ -171,7 +184,38 @@ export function createAdminListsPage(config) {
                 </button>
             </div>
             <pre class="admin-list-copy-preview" tabindex="0" aria-label="Podgląd listy">${escapeHtml(text)}</pre>
+            ${renderAttachments(list)}
         `;
+    }
+
+    function renderAttachments(list) {
+        const attachments = list.attachments || {};
+        const items = ATTACHMENTS.filter(item => attachments[item.key]);
+        if (!items.length) return '';
+
+        return `
+            <div class="admin-list-attachments">
+                ${items.map(item => `
+                    <button class="admin-list-attachment" type="button" data-list-attachment="${item.key}">
+                        <img src="${escapeHtml(apiService.getAttachmentUrl(attachments[item.key]))}?v=${Date.now()}" alt="${item.label}" loading="lazy">
+                        <span>${item.label}</span>
+                    </button>
+                `).join('')}
+            </div>
+        `;
+    }
+
+    async function showAttachment(list, key) {
+        const path = list?.attachments?.[key];
+        const item = ATTACHMENTS.find(entry => entry.key === key);
+        if (!path || !item) return;
+
+        const url = `${apiService.getAttachmentUrl(path)}?v=${Date.now()}`;
+        await dialogService.content(
+            `<img class="admin-list-attachment__full" src="${escapeHtml(url)}" alt="${item.label}">`,
+            item.label,
+            { actions: [{ label: 'Zamknij', value: true, primary: true }] }
+        );
     }
 
     async function copyListText(list, button) {

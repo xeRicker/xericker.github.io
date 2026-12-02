@@ -861,3 +861,47 @@
         max-height: 55vh;
     }
 }
+
+.admin-list-attachments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 0 16px 16px;
+}
+
+.admin-list-attachment {
+    display: grid;
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    color: var(--text-secondary);
+    font: 600 12px var(--font-body);
+    cursor: pointer;
+}
+
+.admin-list-attachment img {
+    display: block;
+    width: 180px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+}
+
+.admin-list-attachment:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+.admin-list-attachment__full {
+    display: block;
+    max-width: min(80vw, 720px);
+    max-height: 70vh;
+    object-fit: contain;
+    border-radius: var(--radius-sm);
+}
+
+@media (max-width: 700px) {
+    .admin-list-attachment img { width: 140px; height: 100px; }
+}

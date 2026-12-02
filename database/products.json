@@ -1,10 +1,11 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T08:51:10.241Z",
+  "updatedAt": "2026-12-02T23:16:02.375Z",
   "categories": [
     {
       "id": "category-mx30wcuh-iunzlv",
       "name": "⭐",
+      "displayName": "Drwal",
       "icon": "sell",
       "enabled": true,
       "items": [
@@ -20,12 +21,12 @@
           "type": "toggle",
           "enabled": true
         }
-      ],
-      "displayName": "Dodatki Drwal"
+      ]
     },
     {
       "id": "category-muwhm6ib-tfocg8",
       "name": "⭐",
+      "displayName": "Cheeser",
       "icon": "sell",
       "enabled": false,
       "items": [
@@ -41,12 +42,12 @@
           "type": "quantity",
           "enabled": true
         }
-      ],
-      "displayName": "Dodatki Cheeser"
+      ]
     },
     {
       "id": "category-1",
       "name": "🥩",
+      "displayName": "Mięso",
       "icon": "egg_alt",
       "enabled": true,
       "items": [
@@ -74,12 +75,12 @@
           "type": "toggle",
           "enabled": true
         }
-      ],
-      "displayName": "Mięso"
+      ]
     },
     {
       "id": "category-2",
       "name": "🥗",
+      "displayName": "Warzywa",
       "icon": "eco",
       "enabled": true,
       "items": [
@@ -113,12 +114,12 @@
           "type": "toggle",
           "enabled": true
         }
-      ],
-      "displayName": "Warzywa"
+      ]
     },
     {
       "id": "category-3",
       "name": "🧀",
+      "displayName": "Sery i Majonez",
       "icon": "kitchen",
       "enabled": true,
       "items": [
@@ -140,12 +141,12 @@
           "type": "toggle",
           "enabled": true
         }
-      ],
-      "displayName": "Sery i majonez"
+      ]
     },
     {
       "id": "category-4",
       "name": "🍟",
+      "displayName": "Smażone",
       "icon": "lunch_dining",
       "enabled": true,
       "items": [
@@ -179,12 +180,12 @@
           "type": "toggle",
           "enabled": true
         }
-      ],
-      "displayName": "Smażone"
+      ]
     },
     {
       "id": "category-5",
       "name": "🍞",
+      "displayName": "Pieczywo",
       "icon": "bakery_dining",
       "enabled": true,
       "items": [
@@ -194,12 +195,12 @@
           "type": "quantity",
           "enabled": true
         }
-      ],
-      "displayName": "Pieczywo"
+      ]
     },
     {
       "id": "category-6",
       "name": "🧂",
+      "displayName": "Przyprawy",
       "icon": "science",
       "enabled": true,
       "items": [
@@ -233,12 +234,12 @@
           "type": "toggle",
           "enabled": true
         }
-      ],
-      "displayName": "Przyprawy"
+      ]
     },
     {
       "id": "category-7",
       "name": "🥫",
+      "displayName": "Sosy",
       "icon": "inventory_2",
       "enabled": true,
       "items": [
@@ -278,12 +279,12 @@
           "type": "toggle",
           "enabled": true
         }
-      ],
-      "displayName": "Sosy"
+      ]
     },
     {
       "id": "category-8",
       "name": "🪓",
+      "displayName": "Zbójnicki",
       "icon": "construction",
       "enabled": true,
       "items": [
@@ -305,12 +306,12 @@
           "type": "toggle",
           "enabled": true
         }
-      ],
-      "displayName": "Dodatki Zbój"
+      ]
     },
     {
       "id": "category-9",
       "name": "🥤",
+      "displayName": "Napoje",
       "icon": "local_drink",
       "enabled": false,
       "items": [
@@ -338,12 +339,12 @@
           "type": "toggle",
           "enabled": true
         }
-      ],
-      "displayName": "Napoje"
+      ]
     },
     {
       "id": "category-10",
       "name": "🛍️",
+      "displayName": "Opakowania",
       "icon": "shopping_bag",
       "enabled": true,
       "items": [
@@ -413,12 +414,12 @@
           "type": "toggle",
           "enabled": true
         }
-      ],
-      "displayName": "Tortille i opakowania"
+      ]
     },
     {
       "id": "category-11",
       "name": "🧽",
+      "displayName": "Środki Czystości",
       "icon": "cleaning_services",
       "enabled": true,
       "items": [
@@ -446,12 +447,12 @@
           "type": "toggle",
           "enabled": true
         }
-      ],
-      "displayName": "Środki czystości"
+      ]
     },
     {
       "id": "category-12",
       "name": "📋",
+      "displayName": "Biuro i Drobne",
       "icon": "receipt_long",
       "enabled": true,
       "items": [
@@ -491,8 +492,7 @@
           "type": "toggle",
           "enabled": true
         }
-      ],
-      "displayName": "Biuro i drobne"
+      ]
     }
   ]
 }

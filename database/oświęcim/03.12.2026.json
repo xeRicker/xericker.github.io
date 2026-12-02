@@ -1,0 +1,14 @@
+{
+  "location": "Oświęcim",
+  "date": "03.12.2026",
+  "revenue": 0,
+  "cardRevenue": 0,
+  "glovoRevenue": 0,
+  "employees": {},
+  "products": {
+    "Bułki": 0
+  },
+  "attachments": {
+    "meat": "database/attachments/oświęcim/03.12.2026/mieso.jpg"
+  }
+}

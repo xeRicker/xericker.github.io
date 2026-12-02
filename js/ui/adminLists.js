@@ -195,12 +195,15 @@ export function createAdminListsPage(config) {
 
         return `
             <div class="admin-list-attachments">
-                ${items.map(item => `
-                    <button class="admin-list-attachment" type="button" data-list-attachment="${item.key}">
-                        <img src="${escapeHtml(apiService.getAttachmentUrl(attachments[item.key]))}?v=${Date.now()}" alt="${item.label}" loading="lazy">
-                        <span>${item.label}</span>
-                    </button>
-                `).join('')}
+                <span class="admin-list-attachments__title">Załączniki</span>
+                <div class="admin-list-attachments__grid">
+                    ${items.map(item => `
+                        <button class="admin-list-attachment" type="button" data-list-attachment="${item.key}">
+                            <img src="${escapeHtml(apiService.getAttachmentUrl(attachments[item.key]))}?v=${Date.now()}" alt="${item.label}" loading="lazy">
+                            <span>${item.label}</span>
+                        </button>
+                    `).join('')}
+                </div>
             </div>
         `;
     }

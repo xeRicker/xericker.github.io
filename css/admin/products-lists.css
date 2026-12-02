@@ -863,34 +863,54 @@
 }
 
 .admin-list-attachments {
+    display: grid;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.admin-list-attachments__title {
+    color: var(--text-secondary);
+    font: 700 12px var(--font-heading);
+    letter-spacing: var(--label-tracking);
+}
+
+.admin-list-attachments__grid {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
-    padding: 0 16px 16px;
 }
 
 .admin-list-attachment {
     display: grid;
     gap: 6px;
-    padding: 8px;
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-sm);
-    background: var(--surface-raised);
+    padding: 0;
+    border: 0;
+    background: transparent;
     color: var(--text-secondary);
     font: 600 12px var(--font-body);
+    text-align: left;
     cursor: pointer;
 }
 
 .admin-list-attachment img {
     display: block;
-    width: 180px;
-    height: 120px;
+    width: 160px;
+    height: 110px;
     object-fit: cover;
     border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    transition: border-color 0.2s;
+}
+
+.admin-list-attachment:hover img {
+    border-color: color-mix(in srgb, var(--primary-color) 55%, var(--border-color));
 }
 
 .admin-list-attachment:focus-visible {
     outline: none;
+}
+
+.admin-list-attachment:focus-visible img {
     box-shadow: var(--focus-ring);
 }
 
@@ -903,5 +923,5 @@
 }
 
 @media (max-width: 700px) {
-    .admin-list-attachment img { width: 140px; height: 100px; }
+    .admin-list-attachment img { width: 140px; height: 96px; }
 }

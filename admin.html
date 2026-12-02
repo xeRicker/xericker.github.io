@@ -7,29 +7,22 @@
     <title>Burbone Admin</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:FILL@0&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=214">
+    <link rel="stylesheet" href="style.css?v=224">
 </head>
 <body class="admin-page">
 
 <div id="customTooltip"></div>
 
 <div id="globalLoader">
-    <div class="loader-content">
-        <div class="loader-burger-stage">
-            <div class="burger-glow"></div>
-            <div class="burger-icon">
-                <span class="burger-layer burger-layer--top"></span>
-                <span class="burger-layer burger-layer--lettuce"></span>
-                <span class="burger-layer burger-layer--cheese"></span>
-                <span class="burger-layer burger-layer--meat"></span>
-                <span class="burger-layer burger-layer--bottom"></span>
-            </div>
+    <div class="loader-content" role="status" aria-live="polite">
+        <div class="loader-ring">
+            <svg class="loader-ring__svg" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="loader-ring__track" cx="60" cy="60" r="52"></circle>
+                <circle class="loader-ring__value" cx="60" cy="60" r="52"></circle>
+            </svg>
+            <img src="favicon.png" alt="" class="loader-ring__logo">
         </div>
         <div class="loader-text">Ładowanie danych</div>
-        <div class="loader-subtext">Przygotowywanie list i statystyk...</div>
-        <div class="loader-progress-track">
-            <div class="loader-progress-bar"></div>
-        </div>
     </div>
 </div>
 
@@ -134,23 +127,12 @@
             <div id="weekTabsContainer" class="week-tabs"></div>
         </div>
     </div>
-    <div id="paymentsReminderSection" class="payments-reminder-wrap animate-enter delay-2" data-admin-page="revenue"></div>
-    <div id="weeklyOverviewSection" class="weekly-overview animate-enter delay-2" data-admin-page="revenue"></div>
-    <div id="summarySection" class="summary animate-enter delay-2" data-admin-page="revenue"></div>
-
-    <div class="view-toggle animate-enter delay-2" data-admin-page="revenue">
-        <button class="view-btn active" data-view="total">
-            <span class="material-symbols-rounded" aria-hidden="true">add</span>
-            Utarg
-        </button>
-        <button class="view-btn" data-view="cards">
-            <span class="material-symbols-rounded" aria-hidden="true">credit_card</span>
-            Karty
-        </button>
-        <button class="view-btn" data-view="glovo">
-            <span class="material-symbols-rounded" aria-hidden="true">shopping_cart</span>
-            Glovo
-        </button>
+    <div class="revenue-overview animate-enter delay-2" data-admin-page="revenue">
+        <div id="summarySection" class="summary"></div>
+        <div id="payrollReminderSection" class="payroll-reminder-wrap"></div>
+    </div>
+    <div class="revenue-middle-grid animate-enter delay-2" data-admin-page="revenue">
+        <div id="weeklyOverviewSection" class="weekly-overview"></div>
     </div>
 
     <div class="dashboard-grid dashboard-grid--focus animate-enter delay-3" data-admin-page="revenue">
@@ -160,6 +142,20 @@
                     <h3><span class="material-symbols-rounded" aria-hidden="true">monitoring</span> Wizualizacja</h3>
                 </div>
                 <div class="chart-controls">
+                    <div class="view-toggle view-toggle--inline" role="group" aria-label="Rodzaj danych na wykresie">
+                        <button class="view-btn active" data-view="total">
+                            <span class="material-symbols-rounded" aria-hidden="true">add</span>
+                            Utarg
+                        </button>
+                        <button class="view-btn" data-view="cards">
+                            <span class="material-symbols-rounded" aria-hidden="true">credit_card</span>
+                            Karty
+                        </button>
+                        <button class="view-btn" data-view="glovo">
+                            <span class="material-symbols-rounded" aria-hidden="true">shopping_cart</span>
+                            Glovo
+                        </button>
+                    </div>
                     <label class="chart-control-field">
                         <span>Pokazuj</span>
                         <select id="chartDisplaySelect" aria-label="Zakres danych na wykresie">
@@ -185,13 +181,44 @@
 
     <div id="locationPerformanceSection" class="location-grid animate-enter delay-3" data-admin-page="revenue"></div>
 
-        <div class="card card--chart chart-card animate-enter delay-3 u-card-spacing" data-admin-page="revenue">
-            <div class="section-heading section-heading--stack">
-                <h3><span class="material-symbols-rounded" aria-hidden="true">calendar_view_month</span> Kalendarz</h3>
+    <div class="revenue-bottom-grid" data-admin-page="revenue">
+        <div class="card card--table table-card animate-enter delay-3 revenue-calendar-card">
+            <div class="table-head">
+                <div class="section-heading">
+                    <h3><span class="material-symbols-rounded" aria-hidden="true">calendar_view_month</span> Kalendarz</h3>
+                </div>
             </div>
-            <div id="heatmapContainer" class="heatmap-months"></div>
-            <div id="heatmapPager" class="admin-pager" hidden></div>
+            <div class="revenue-calendar-body">
+                <div id="heatmapContainer" class="heatmap-months"></div>
+                <div id="heatmapPager" class="admin-pager" hidden></div>
+            </div>
         </div>
+
+        <div class="card card--table table-card animate-enter delay-3">
+            <div class="table-head">
+                <div class="section-heading">
+                    <h3><span class="material-symbols-rounded" aria-hidden="true">today</span> Lista</h3>
+                </div>
+            </div>
+            <div id="loading" class="daily-report-loading"><span class="material-symbols-rounded" aria-hidden="true">progress_activity</span> Ładowanie danych…</div>
+            <div class="table-responsive" role="region" aria-label="Lista utargów — przewijalna tabela" tabindex="0">
+                <table id="revenueTable" style="display:none;">
+                    <thead>
+                    <tr>
+                        <th data-sort="date" scope="col" tabindex="0" aria-sort="none">Dzień</th>
+                        <th data-sort="total" scope="col" tabindex="0" aria-sort="none">Punkty</th>
+                        <th data-sort="cardTotal" scope="col" tabindex="0" aria-sort="none">Karty</th>
+                        <th data-sort="glovoDisplay" scope="col" tabindex="0" aria-sort="none">Glovo</th>
+                        <th data-sort="cashDeskTotal" scope="col" tabindex="0" aria-sort="none">Gotówka</th>
+                        <th data-sort="total" scope="col" tabindex="0" aria-sort="none">Utarg</th>
+                    </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div id="revenueTablePager" class="admin-pager" hidden></div>
+        </div>
+    </div>
 
     <div class="card card--chart chart-card animate-enter delay-3 calc-card u-card-spacing" data-admin-page="payroll" hidden>
         <div class="chart-header">
@@ -199,7 +226,6 @@
                 <h3><span class="material-symbols-rounded" aria-hidden="true">badge</span> Pracownik</h3>
             </div>
         </div>
-        <p class="calc-hint">Wybierz pracownika — stawka i daty odblokują się automatycznie.</p>
         <div class="calc-grid">
             <div class="calc-input-group">
                 <label for="calcEmployee">Wybierz pracownika</label>
@@ -249,7 +275,6 @@
                 <h3><span class="material-symbols-rounded" aria-hidden="true">schedule</span> Godziny</h3>
             </div>
         </div>
-        <p class="table-scroll-hint">Przewiń w poziomie, aby zobaczyć wszystkie kolumny.</p>
         <div class="table-responsive" role="region" aria-label="Godziny pracowników — przewijalna tabela" tabindex="0">
             <table id="employeeTable">
                 <thead>
@@ -293,35 +318,9 @@
         </div>
         <div id="adminListsContent" class="admin-lists-layout"></div>
     </div>
-
-    <div class="card card--table table-card animate-enter delay-3" data-admin-page="revenue">
-        <div class="table-head">
-            <div class="section-heading">
-                <h3><span class="material-symbols-rounded" aria-hidden="true">today</span> Lista</h3>
-            </div>
-        </div>
-        <div id="loading" class="daily-report-loading"><span class="material-symbols-rounded" aria-hidden="true">progress_activity</span> Ładowanie danych…</div>
-        <p class="table-scroll-hint">Przewiń w poziomie, aby zobaczyć wszystkie kolumny.</p>
-        <div class="table-responsive" role="region" aria-label="Lista utargów — przewijalna tabela" tabindex="0">
-            <table id="revenueTable" style="display:none;">
-                <thead>
-                <tr>
-                    <th data-sort="date" scope="col" tabindex="0" aria-sort="none">Dzień</th>
-                    <th data-sort="total" scope="col" tabindex="0" aria-sort="none">Punkty</th>
-                    <th data-sort="cardTotal" scope="col" tabindex="0" aria-sort="none">Karty</th>
-                    <th data-sort="glovoDisplay" scope="col" tabindex="0" aria-sort="none">Glovo</th>
-                    <th data-sort="cashDeskTotal" scope="col" tabindex="0" aria-sort="none">Gotówka</th>
-                    <th data-sort="total" scope="col" tabindex="0" aria-sort="none">Utarg</th>
-                </tr>
-                </thead>
-                <tbody></tbody>
-            </table>
-        </div>
-        <div id="revenueTablePager" class="admin-pager" hidden></div>
-    </div>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
-<script type="module" src="js/admin.js?v=213"></script>
+<script type="module" src="js/admin.js?v=219"></script>
 </body>
 </html>

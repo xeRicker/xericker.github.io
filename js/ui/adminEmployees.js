@@ -1,9 +1,9 @@
-import { apiService } from '../services/api.js?v=173';
+import { apiService } from '../services/api.js?v=174';
 import { createId } from '../services/products.js?v=162';
 import { loadEmployeeCatalog, normalizeEmployeeCatalog } from '../services/employees.js?v=169';
-import { normalizePayroll } from '../services/payroll.js?v=1';
+import { normalizePayroll } from '../services/payroll.js?v=2';
 import { escapeHtml, formatMoney, renderMaterialIcon } from '../utils.js';
-import { dialogService, enhanceCustomControls } from './components/customControls.js?v=174';
+import { dialogService, enhanceCustomControls } from './components/customControls.js?v=176';
 import { noticeService } from './components/notice.js?v=103';
 import { openPayrollEditDialog } from './components/payrollEditDialog.js?v=2';
 
@@ -90,7 +90,7 @@ class AdminEmployees {
         }
         if (button.dataset.action === 'toggle') employee.enabled = !employee.enabled;
         if (button.dataset.action === 'delete') {
-            if (!await dialogService.confirm(`Usunąć osobę „${employee.firstName} ${employee.lastName}” z aktywnej ekipy? Historyczne raporty pozostaną bez zmian.`, 'Usuń osobę', { destructive: true, confirmLabel: 'Usuń' })) return;
+            if (!await dialogService.confirm(`Usunąć osobę „${employee.firstName} ${employee.lastName}” z aktywnej ekipy? Historyczne listy pozostaną bez zmian.`, 'Usuń osobę', { destructive: true, confirmLabel: 'Usuń' })) return;
             this.catalog.employees = this.catalog.employees.filter(item => item.id !== employee.id);
         }
         if (button.dataset.action === 'edit') {

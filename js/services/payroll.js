@@ -1,5 +1,5 @@
 import { calculateHours } from '../utils.js';
-import { parseReportDate } from './reportDates.js';
+import { parseListDate } from './listDates.js';
 
 const DAY_MS = 86400000;
 
@@ -128,7 +128,7 @@ export function summarizePayroll(employee, reports, reference = new Date()) {
 
     let hours = 0;
     (Array.isArray(reports) ? reports : []).forEach(report => {
-        const date = parseReportDate(report?.date);
+        const date = parseListDate(report?.date);
         if (!date || date < schedule.periodStart || date > schedule.periodEnd) return;
         const shift = report?.employees?.[employee?.id];
         if (!shift) return;

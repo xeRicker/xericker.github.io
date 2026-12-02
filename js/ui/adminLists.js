@@ -1,5 +1,5 @@
-import { buildReportText } from '../services/reportFormatter.js';
-import { getReportKey, getReportTimestamp } from '../services/reportDates.js';
+import { buildListText } from '../services/listFormatter.js';
+import { getListKey, getListTimestamp } from '../services/listDates.js';
 import { getPanelLocations } from '../services/locations.js?v=168';
 import { copyText, escapeHtml } from '../utils.js';
 import { cardClass } from './components/Card.js';
@@ -40,7 +40,7 @@ export function createAdminListsPage(config) {
     function populateMonthFilter() {
         const select = monthSelect();
         if (!select) return;
-        const months = Array.from(new Set(getAllData().map(report => report.date?.slice(3)).filter(Boolean))).sort().reverse();
+        const months = Array.from(new Set(getAllData().map(list => list.date?.slice(3)).filter(Boolean))).sort().reverse();
         const current = select.value;
         const allOption = months.length > 1 ? '<option value="all">Wszystkie</option>' : '';
         select.innerHTML = [...months.map(month => `<option value="${month}">${formatMonthLabel(month)}</option>`), allOption].join('');
@@ -52,7 +52,7 @@ export function createAdminListsPage(config) {
         if (!select) return;
         const current = select.value;
         const fromCatalog = getPanelLocations(config.getLocationCatalog?.()).map(location => location.name);
-        const fromData = getAllData().map(report => report.location).filter(Boolean);
+        const fromData = getAllData().map(list => list.location).filter(Boolean);
         const locations = Array.from(new Set([...fromCatalog, ...fromData]))
             .sort((a, b) => {
                 const indexA = fromCatalog.indexOf(a);
@@ -92,18 +92,18 @@ export function createAdminListsPage(config) {
             }
 
             if (copyButton) {
-                const report = findReportByKey(copyButton.dataset.listCopy);
-                if (report) await copyReportText(report, copyButton);
+                const list = findListByKey(copyButton.dataset.listCopy);
+                if (list) await copyListText(list, copyButton);
             }
         });
     }
 
     function render() {
-        const reports = getFilteredReports();
-        const selectedReport = reports.find(report => getReportKey(report) === selectedListKey) || reports[0] || null;
-        selectedListKey = selectedReport ? getReportKey(selectedReport) : null;
+        const lists = getFilteredLists();
+        const selectedList = lists.find(list => getListKey(list) === selectedListKey) || lists[0] || null;
+        selectedListKey = selectedList ? getListKey(selectedList) : null;
 
-        if (!reports.length) {
+        if (!lists.length) {
             container().innerHTML = `
                 <div class="${cardClass('admin-list-empty')} ">
                     <span class="material-symbols-rounded" aria-hidden="true">content_paste_search</span>
@@ -116,57 +116,56 @@ export function createAdminListsPage(config) {
 
         container().innerHTML = `
             <section class="${cardClass('admin-category-card admin-list-panel')} ">
-                <div class="admin-product-list admin-list-items" tabindex="0" aria-label="Listy raportów">
-                    ${reports.map(report => renderListItem(report, selectedListKey)).join('')}
+                <div class="admin-product-list admin-list-items" tabindex="0" aria-label="Listy">
+                    ${lists.map(list => renderListItem(list, selectedListKey)).join('')}
                 </div>
             </section>
             <section class="${cardClass('admin-category-card admin-list-preview')} ">
-                ${renderListPreview(selectedReport)}
+                ${renderListPreview(selectedList)}
             </section>
         `;
     }
 
-    function getFilteredReports() {
+    function getFilteredLists() {
         const location = locationSelect().value;
         const month = monthSelect()?.value || 'all';
         const query = searchInput().value.trim().toLowerCase();
 
         return [...getAllData()]
-            .filter(report => report?.date && report?.location)
-            .filter(report => location === 'all' || report.location === location)
-            .filter(report => month === 'all' || report.date?.slice(3) === month)
-            .filter(report => !query || `${report.location} ${report.date}`.toLowerCase().includes(query))
-            .sort((left, right) => getReportTimestamp(right) - getReportTimestamp(left));
+            .filter(list => list?.date && list?.location)
+            .filter(list => location === 'all' || list.location === location)
+            .filter(list => month === 'all' || list.date?.slice(3) === month)
+            .filter(list => !query || `${list.location} ${list.date}`.toLowerCase().includes(query))
+            .sort((left, right) => getListTimestamp(right) - getListTimestamp(left));
     }
 
-    function renderListItem(report, activeKey) {
-        const key = getReportKey(report);
-        const productsCount = Object.values(report.products || {}).filter(value => Number(value) > 0 || value === true).length;
-        const employeesCount = Object.keys(report.employees || {}).length;
+    function renderListItem(list, activeKey) {
+        const key = getListKey(list);
+        const productsCount = Object.values(list.products || {}).filter(value => Number(value) > 0 || value === true).length;
+        const employeesCount = Object.keys(list.employees || {}).length;
 
         return `
             <button class="admin-product-row admin-list-item ${key === activeKey ? 'is-active' : ''}" type="button" data-list-preview="${escapeHtml(key)}">
-                <span class="material-symbols-rounded admin-list-item__icon" aria-hidden="true">receipt_long</span>
+                <span class="material-symbols-rounded admin-list-item__icon" aria-hidden="true">content_paste</span>
                 <span class="admin-list-item__main">
-                    <strong>${escapeHtml(report.date)}</strong>
-                    <span>${escapeHtml(report.location)} / ${employeesCount} prac. / ${productsCount} prod.</span>
+                    <strong>${escapeHtml(list.date)}</strong>
+                    <span>${escapeHtml(list.location)} / ${employeesCount} prac. / ${productsCount} prod.</span>
                 </span>
             </button>
         `;
     }
 
-    function renderListPreview(report) {
-        if (!report) return '';
+    function renderListPreview(list) {
+        if (!list) return '';
 
-        const text = buildReportText(report, getCatalog(), getEmployeeCatalog());
+        const text = buildListText(list, getCatalog(), getEmployeeCatalog());
 
         return `
             <div class="admin-list-preview__head">
                 <div>
-                    <span class="summary-kicker">${config.buildSymbolIcon('receipt_long')} Podgląd listy</span>
-                    <h3>${escapeHtml(report.location)} / ${escapeHtml(report.date)}</h3>
+                    <h3>${escapeHtml(list.location)} / ${escapeHtml(list.date)}</h3>
                 </div>
-                <button class="btn-back admin-save-btn has-unsaved-changes" type="button" data-list-copy="${escapeHtml(getReportKey(report))}">
+                <button class="btn-back admin-save-btn has-unsaved-changes" type="button" data-list-copy="${escapeHtml(getListKey(list))}">
                     <span class="material-symbols-rounded" aria-hidden="true">content_copy</span>
                     Kopiuj
                 </button>
@@ -175,8 +174,8 @@ export function createAdminListsPage(config) {
         `;
     }
 
-    async function copyReportText(report, button) {
-        const text = buildReportText(report, getCatalog(), getEmployeeCatalog());
+    async function copyListText(list, button) {
+        const text = buildListText(list, getCatalog(), getEmployeeCatalog());
         const copied = await copyText(text);
 
         if (!copied) {
@@ -192,8 +191,8 @@ export function createAdminListsPage(config) {
         }, 1800);
     }
 
-    function findReportByKey(key) {
-        return key ? getAllData().find(report => getReportKey(report) === key) || null : null;
+    function findListByKey(key) {
+        return key ? getAllData().find(list => getListKey(list) === key) || null : null;
     }
 
     return { init, refresh, render };

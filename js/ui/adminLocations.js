@@ -1,4 +1,4 @@
-import { apiService } from '../services/api.js?v=173';
+import { apiService } from '../services/api.js?v=174';
 import {
     loadLocationCatalog,
     normalizeLocationCatalog,
@@ -6,7 +6,7 @@ import {
     slugifyLocation
 } from '../services/locations.js?v=168';
 import { escapeHtml, renderMaterialIcon } from '../utils.js';
-import { dialogService, enhanceCustomControls } from './components/customControls.js?v=174';
+import { dialogService, enhanceCustomControls } from './components/customControls.js?v=176';
 import { noticeService } from './components/notice.js?v=103';
 
 class AdminLocations {
@@ -69,16 +69,12 @@ class AdminLocations {
         const aliases = location.aliases.length
             ? `<span>Dawne nazwy: ${escapeHtml(location.aliases.join(', '))}</span>`
             : '';
-        const status = location.deleted
-            ? 'Archiwum — poza generatorem i statystykami'
-            : describeVisibility(location);
 
         return `<div class="admin-location-row ${location.deleted ? 'is-archived' : ''} ${!location.deleted && !location.enabled && !location.stats ? 'is-disabled' : ''}" data-location-path="${escapeHtml(location.path)}">
             <div class="admin-location-icon">${renderMaterialIcon(location.deleted ? 'inventory_2' : 'near_me')}</div>
             <div class="admin-product-main">
                 <strong>${escapeHtml(location.name)}</strong>
-                <span>${status}</span>
-                <span>Folder: <code>${escapeHtml(location.path)}</code></span>
+                <span class="admin-location-path">${renderMaterialIcon('folder')} <code>${escapeHtml(location.path)}</code></span>
                 ${aliases}
             </div>
             <div class="admin-row-actions">
@@ -270,13 +266,6 @@ class AdminLocations {
 
 function sortLocations(locations) {
     return [...locations].sort((left, right) => left.order - right.order);
-}
-
-function describeVisibility(location) {
-    if (location.enabled && location.stats) return 'Widoczny w generatorze i uwzględniany w statystykach';
-    if (location.enabled) return 'Widoczny w generatorze · pomijany w statystykach';
-    if (location.stats) return 'Ukryty w generatorze · uwzględniany w statystykach';
-    return 'Ukryty w generatorze i pomijany w statystykach';
 }
 
 export const adminLocations = new AdminLocations();

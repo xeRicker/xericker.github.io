@@ -440,6 +440,15 @@ fieldset:disabled .field-clearable__clear {
 .custom-dialog__field-action .material-symbols-rounded { font-size: var(--icon-size); }
 
 .custom-dialog--wide { width: min(460px, 100%); }
+.custom-dialog--content { width: min(640px, 100%); }
+.custom-dialog__content {
+    margin: 0 0 16px;
+    max-height: min(60vh, 520px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    color: var(--text-secondary);
+}
 
 .custom-dialog--prominent h3 { font-size: 24px; }
 .custom-dialog--prominent > p { font-size: 14px; }

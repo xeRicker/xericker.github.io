@@ -1,5 +1,5 @@
-import { apiService } from './api.js?v=173';
-import { normalizePayroll } from './payroll.js?v=1';
+import { apiService } from './api.js?v=174';
+import { normalizePayroll } from './payroll.js?v=2';
 
 export const DEFAULT_EMPLOYEES = [
     ['pawel.komendera', 'Paweł', 'Komendera'],

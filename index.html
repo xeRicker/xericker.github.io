@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:FILL@0&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=214">
+  <link rel="stylesheet" href="style.css?v=224">
 </head>
 <body>
 
@@ -23,7 +23,6 @@
       <img src="favicon.png" alt="Burbone" class="brand-logo">
       <div class="brand-copy">
         <h1>BURBONE</h1>
-        <p id="reportDate" class="brand-date"></p>
       </div>
     </div>
     <a href="admin.html" class="btn-admin">
@@ -187,7 +186,6 @@
 
     <div class="card card--section section-card burger-summary-card animate-stagger">
       <h2><span class="title-icon material-symbols-rounded" aria-hidden="true">monitoring</span> Makro</h2>
-      <p class="section-hint">Kliknij kafel, aby posortować szczegóły.</p>
       <div id="burgerMacroSummary" class="burger-macro-grid"></div>
       <div id="burgerMacroDetails" class="burger-details-table"></div>
     </div>
@@ -197,7 +195,6 @@
     <div class="card card--section section-card calc-card animate-stagger worker-card">
       <h2><span class="title-icon material-symbols-rounded" aria-hidden="true">schedule</span> Pracownik</h2>
       <p id="workerDataStatus" class="notice worker-data-status" hidden></p>
-      <p class="calc-hint">Wybierz pracownika — stawka i daty odblokują się automatycznie.</p>
       <fieldset id="workerCalculatorControls" class="worker-calculator-controls" disabled>
         <div class="calc-grid">
           <div class="calc-input-group">
@@ -264,7 +261,6 @@
 <div id="locationSheet" class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="locationSheetTitle">
   <div class="sheet-handle"></div>
   <h3 id="locationSheetTitle">Wybierz punkt</h3>
-  <p id="locationSheetSummary" class="sheet-summary"></p>
   <div class="sheet-actions">
     <div id="locationOptions" class="location-options"></div>
     <button class="sheet-btn cancel-btn" type="button" data-close-location-overlay>Anuluj</button>
@@ -282,6 +278,6 @@
   </div>
 </div>
 
-<script type="module" src="js/main.js?v=193"></script>
+<script type="module" src="js/main.js?v=197"></script>
 </body>
 </html>

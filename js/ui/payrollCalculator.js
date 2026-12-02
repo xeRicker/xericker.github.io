@@ -1,6 +1,8 @@
 import { calculateHours, formatDecimal, formatMoney, parseAmountInput, parseLocalDateInput } from '../utils.js';
-import { reportDateToIso } from '../services/reportDates.js';
-import { enhanceCustomControls, refreshCustomControls, setDateMarkers } from './components/customControls.js?v=174';
+import { getPayrollSchedule } from '../services/payroll.js?v=2';
+import { toIsoDate } from '../services/payments.js?v=103';
+import { listDateToIso } from '../services/listDates.js';
+import { enhanceCustomControls, refreshCustomControls, setDateMarkers } from './components/customControls.js?v=176';
 
 export const DEFAULT_MONTH_HOURS = 160;
 
@@ -18,6 +20,7 @@ export function setupPayrollCalculator(config) {
         defaultRate = 30,
         employeeLabel = name => name,
         isEmployeeAvailable = () => true,
+        getEmployeePayroll = () => null,
         showLocationPills = true,
         onRecalc = () => {}
     } = config;
@@ -40,8 +43,26 @@ export function setupPayrollCalculator(config) {
             field.disabled = !enabled;
             field.closest('.calc-input-group')?.classList.toggle('is-disabled', !enabled);
         });
-        scope().querySelector('.calc-hint')?.classList.toggle('u-hidden', enabled);
         refreshCustomControls(scope());
+    };
+
+    const applyPayrollPeriod = () => {
+        const name = select.value;
+        if (!name) return;
+        const payroll = getEmployeePayroll(name);
+        let periodStart;
+        let periodEnd;
+        if (payroll) {
+            const schedule = getPayrollSchedule(payroll);
+            periodStart = schedule.periodStart;
+            periodEnd = schedule.periodEnd;
+        } else {
+            const now = new Date();
+            periodStart = new Date(now.getFullYear(), now.getMonth(), 1);
+            periodEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+        }
+        dateFromInput.value = toIsoDate(periodStart);
+        dateToInput.value = toIsoDate(periodEnd);
     };
 
     const recalc = () => {
@@ -159,8 +180,11 @@ export function setupPayrollCalculator(config) {
     };
 
     if (!initialized) {
+        select.addEventListener('change', () => {
+            applyPayrollPeriod();
+            recalc();
+        });
         ['change', 'input'].forEach(eventName => {
-            select.addEventListener(eventName, recalc);
             rateInput.addEventListener(eventName, recalc);
             dateFromInput.addEventListener(eventName, recalc);
             dateToInput.addEventListener(eventName, recalc);
@@ -230,10 +254,6 @@ function buildDetailsHtml(breakdown, locationHours, totalHours, rate, showLocati
                 <strong>${shiftCount}</strong>
             </div>
             <div class="calc-breakdown-card">
-                <span class="calc-breakdown-label">Średnio na zmianę</span>
-                <strong>${shiftCount ? formatDecimal(totalHours / shiftCount) : '0,0'} h</strong>
-            </div>
-            <div class="calc-breakdown-card">
                 <span class="calc-breakdown-label">% etatu</span>
                 <strong>${formatDecimal(employmentPercent)}%</strong>
             </div>
@@ -280,7 +300,7 @@ function buildEmployeeDayMarkers(reports, name) {
         const shift = report.employees?.[name];
         if (!shift) return markers;
 
-        const iso = reportDateToIso(report.date);
+        const iso = listDateToIso(report.date);
         if (!iso) return markers;
 
         markers[iso] = (markers[iso] || 0) + calculateHours(shift);

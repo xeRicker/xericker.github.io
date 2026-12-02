@@ -56,6 +56,14 @@ export const dialogService = {
                 { label: 'OK', value: 'input', primary: true }
             ]
         });
+    },
+
+    content(html, title = 'Szczegóły', options = {}) {
+        return openDialog({
+            title,
+            html,
+            actions: options.actions || [{ label: 'Zamknij', value: true }]
+        });
     }
 };
 
@@ -107,6 +115,7 @@ function openDialog(config) {
     };
     dialog.classList.toggle('custom-dialog--wide', Boolean(input?.action));
     dialog.classList.toggle('custom-dialog--prominent', config.size === 'prominent');
+    dialog.classList.toggle('custom-dialog--content', Boolean(config.html));
     dialog.classList.toggle('custom-dialog--destructive', isDestructive);
     if (variant) dialog.classList.add(`custom-dialog--${variant}`);
     else dialog.classList.remove(...NOTICE_VARIANTS.map(name => `custom-dialog--${name}`));
@@ -114,7 +123,7 @@ function openDialog(config) {
     dialog.setAttribute('aria-labelledby', 'customDialogTitle');
     dialog.innerHTML = `
         <h3 id="customDialogTitle">${config.title}</h3>
-        <p>${config.message}</p>
+        ${config.html ? `<div class="custom-dialog__content">${config.html}</div>` : config.message ? `<p>${config.message}</p>` : ''}
         ${input ? buildDialogField(input) : ''}
         ${notice ? buildDialogNotice(notice) : ''}
         <div class="custom-dialog__actions"></div>

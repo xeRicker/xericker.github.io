@@ -1,15 +1,15 @@
 import { getEmployeeDisplayName } from './employees.js?v=167';
 
-export function buildReportText(report, catalog, employeeCatalog) {
-    if (!report) return '';
+export function buildListText(list, catalog, employeeCatalog) {
+    if (!list) return '';
 
-    const lines = [`📋 ${report.location} ${report.date}`];
+    const lines = [`📋 ${list.location} ${list.date}`];
 
-    Object.entries(report.employees || {}).forEach(([name, time]) => {
+    Object.entries(list.employees || {}).forEach(([name, time]) => {
         if (name && time) lines.push(`• ${getEmployeeDisplayName(name, employeeCatalog)}: ${time.replace(',', ' – ')}`);
     });
 
-    const productsText = buildProductsText(report.products || {}, catalog);
+    const productsText = buildProductsText(list.products || {}, catalog);
     if (productsText) lines.push(productsText);
 
     return lines.join('\n').trim();

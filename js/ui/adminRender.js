@@ -2,7 +2,7 @@ import { escapeHtml, formatDecimal, formatMoney, renderMaterialIcon } from '../u
 import { cardClass } from './components/Card.js';
 import { resolveEmployee } from '../services/employees.js?v=169';
 import { formatPaymentDate, getPaymentKindLabel } from '../services/payments.js?v=103';
-import { buildPayrollReminderHtml } from './payrollReminder.js?v=1';
+import { buildPayrollReminderHtml } from './payrollReminder.js?v=5';
 
 const LOCATION_COLOR_TOKENS = [
     '--app-chart-1',
@@ -384,9 +384,71 @@ class AdminRender {
             </div>
             ${this.buildRevenueTargetTile(options.revenueTarget)}
             ${this.buildWeekEventsTile(weekEvents)}
+            ${this.buildPaymentsTile(options.paymentsSummary)}
         `;
 
         this.bindWeekEvents(container, weekEvents);
+    }
+
+    buildPaymentsTile(summary) {
+        if (!summary) return this.buildSummaryPlaceholder();
+
+        const isClear = summary.openCount === 0;
+        const isOverdue = summary.overdueCount > 0;
+        const tone = isClear ? 'is-clear' : isOverdue ? 'is-overdue' : 'is-open';
+        const icon = isOverdue ? 'warning' : 'receipt_long';
+        const value = isClear ? 'Wszystko zapłacone' : formatMoney(summary.left);
+        const hint = isClear
+            ? 'Brak otwartych zobowiązań'
+            : `${summary.openCount} ${plural(summary.openCount, 'otwarta', 'otwarte', 'otwartych')}${isOverdue ? ` · ${summary.overdueCount} po terminie` : ''}`;
+
+        return `
+            <button type="button" class="summary-box summary-box--payments summary-box--action ${tone}" data-open-payments-tile>
+                <span class="summary-kicker">
+                    ${this.buildSymbolIcon(icon, 'summary-icon-badge--payments')}
+                    Opłaty
+                    ${renderMaterialIcon('chevron_right', 'summary-box__chevron')}
+                </span>
+                <p>${escapeHtml(value)}</p>
+                <small>${escapeHtml(hint)}</small>
+            </button>
+        `;
+    }
+
+    buildPaymentsOverlay({ summary, openViews, revenueTotal } = {}) {
+        if (!summary || !openViews?.length) {
+            const paidText = summary?.paidThisMonth > 0
+                ? ` W tym miesiącu zapłacono ${formatMoney(summary.paidThisMonth)}.`
+                : '';
+            return `
+                <div class="payments-overlay">
+                    <div class="payments-overlay__state">${renderMaterialIcon('task_alt')} Wszystko zapłacone — brak otwartych zobowiązań.${escapeHtml(paidText)}</div>
+                </div>
+            `;
+        }
+
+        const share = revenueTotal > 0 ? Math.round((summary.left / revenueTotal) * 100) : null;
+        const summaryBits = [
+            `${formatMoney(summary.left)} pozostało`,
+            `${summary.openCount} ${plural(summary.openCount, 'otwarta', 'otwarte', 'otwartych')}`,
+            summary.overdueCount ? `${summary.overdueCount} po terminie` : '',
+            share !== null ? `${share}% utargu` : ''
+        ].filter(Boolean);
+
+        return `
+            <div class="payments-overlay">
+                <p class="payments-overlay__summary">${escapeHtml(summaryBits.join(' · '))}</p>
+                <div class="reminder-list">${openViews.map(view => this.buildReminderRow(view)).join('')}</div>
+            </div>
+        `;
+    }
+
+    buildSummaryPlaceholder() {
+        return `
+            <div class="summary-box summary-box--placeholder" aria-hidden="true">
+                <span class="slot-bars"><span></span><span></span><span></span></span>
+            </div>
+        `;
     }
 
     buildRevenueTargetTile(kpi) {
@@ -481,145 +543,67 @@ class AdminRender {
         }
 
         const metric = viewMode === 'total' ? '' : ` · ${this.getViewLabel(viewMode)}`;
-        const monthTotal = weeks.reduce((sum, week) => sum + week.total, 0);
+        const slotWeeks = weeks.slice(0, 6);
+        while (slotWeeks.length < 6) {
+            slotWeeks.push({ placeholder: true, key: `slot-${slotWeeks.length}` });
+        }
         container.innerHTML = `
             <div class="${cardClass('chart-card weekly-overview-card')}">
                 <div class="section-heading">
                     <h3>${renderMaterialIcon('calendar_view_week')} Tygodnie${metric}</h3>
-                    <p>${escapeHtml(this.buildWeeklySummary(weeks))}</p>
                 </div>
                 <div class="weekly-grid">
-                    ${weeks.map(week => this.buildWeeklyCard(week, activeKey, monthTotal)).join('')}
+                    ${slotWeeks.map(week => week.placeholder
+                        ? this.buildWeeklyPlaceholder(week.key)
+                        : this.buildWeeklyCard(week, activeKey)).join('')}
                 </div>
             </div>
         `;
     }
 
-    buildWeeklySummary(weeks) {
-        const compared = weeks.filter(week => week.deltaPercent !== null);
-        if (!compared.length) {
-            const revenueWeeks = weeks.filter(week => week.hasRevenue);
-            if (!revenueWeeks.length) return 'Brak danych o utargu w tym miesiącu.';
-            if (revenueWeeks.length === 1) return 'Miesiąc obejmuje tylko jeden tydzień z utargiem.';
-            return 'Brak dwóch kolejnych tygodni z utargiem do porównania.';
-        }
-        const improving = compared.filter(week => week.deltaPercent > 0.5).length;
-        const best = weeks.find(week => week.isBest);
-        const trend = improving
-            ? `Wyższa średnia dzienna niż w poprzednim tygodniu w ${improving} z ${compared.length} przypadków.`
-            : 'Żaden tydzień nie miał wyższej średniej dziennej niż poprzedni.';
-        const leader = best ? ` Najwyższą średnią dzienną miał tydzień ${best.index + 1}.` : '';
-        return `${trend}${leader}`;
+    buildWeeklyPlaceholder(key) {
+        return `
+            <div class="weekly-card weekly-card--placeholder" data-week-placeholder="${escapeHtml(key)}" aria-hidden="true">
+                <span class="slot-bars"><span></span><span></span><span></span></span>
+            </div>
+        `;
     }
 
-    buildWeeklyCard(week, activeKey, monthTotal) {
+    buildWeeklyCard(week, activeKey) {
         const hasRevenue = week.hasRevenue !== false;
         const delta = hasRevenue ? week.deltaPercent : null;
         const tone = delta === null ? 'is-neutral' : delta > 0.5 ? 'is-positive' : delta < -0.5 ? 'is-negative' : 'is-neutral';
         const deltaText = delta === null
             ? ''
-            : `${delta > 0 ? '+' : ''}${delta.toFixed(1).replace('.', ',')}% średniej vs tydzień ${week.index}`;
-        const flags = [
-            week.isCurrent ? '<span class="weekly-flag weekly-flag--current">Bieżący</span>' : '',
-            week.isTopRevenue ? '<span class="weekly-flag weekly-flag--top">Najlepszy tydzień</span>' : '',
-            week.isBest ? '<span class="weekly-flag weekly-flag--best">Najwyższa średnia</span>' : '',
-            week.isWorst ? '<span class="weekly-flag weekly-flag--worst">Najniższa średnia</span>' : ''
-        ].filter(Boolean).join('');
+            : `${delta > 0 ? '+' : ''}${delta.toFixed(1).replace('.', ',')}% vs tydzień ${week.index}`;
         const isActive = String(week.key) === String(activeKey);
-        const days = `${week.days} ${week.days === 1 ? 'dzień' : 'dni'}`;
-        const progress = Math.min(100, Math.round((week.days / 7) * 100));
-        const share = monthTotal ? Math.round((week.total / monthTotal) * 100) : 0;
         const totalText = hasRevenue ? formatMoney(week.total) : 'Brak danych';
         const averageText = hasRevenue
-            ? `średnio ${formatMoney(week.averageDay)} / dzień · ${share}% miesiąca`
+            ? `${formatMoney(week.averageDay)} / dzień`
             : 'brak utargu w tym tygodniu';
 
         return `
             <button type="button" class="weekly-card ${isActive ? 'is-active' : ''} ${week.isBest ? 'is-best' : ''}" data-week-key="${escapeHtml(week.key)}">
                 <span class="weekly-card__head">
                     <span class="weekly-card__label">Tydzień ${week.index + 1}</span>
-                    <span class="weekly-card__range">${escapeHtml(week.start)}–${escapeHtml(week.end)} · ${days}</span>
+                    <span class="weekly-card__range">${escapeHtml(week.start)}–${escapeHtml(week.end)}</span>
                 </span>
-                <span class="weekly-card__flags">${flags}</span>
                 <strong class="weekly-card__total">${totalText}</strong>
                 <span class="weekly-card__avg">${averageText}</span>
                 ${delta === null ? '' : `<span class="weekly-card__delta ${tone}">${escapeHtml(deltaText)}</span>`}
-                <span class="weekly-card__bar" aria-hidden="true"><i style="width:${progress}%"></i></span>
             </button>
         `;
     }
 
-    renderPaymentsReminder(container, { summary, upcoming, revenueTotal, itemCount, payrollSummaries = [] }) {
+    renderPayrollReminder(container, summaries) {
         if (!container) return;
-        const heading = `<h3>${renderMaterialIcon('receipt_long')} Opłaty</h3>`;
-        const payrollHtml = buildPayrollReminderHtml(payrollSummaries);
-        const more = '<button class="btn-back payments-reminder__more" type="button" data-open-payments>Zobacz wszystkie</button>';
-        const hasItems = itemCount > 0 || summary.openCount > 0 || summary.paidThisMonth > 0;
-
-        if (!hasItems) {
-            container.innerHTML = `
-                <div class="${cardClass('chart-card payments-reminder payments-reminder--positive')}">
-                    <div class="section-heading">${heading}</div>
-                    ${payrollHtml}
-                    <div class="payments-reminder__state payments-reminder__state--ok">${renderMaterialIcon('task_alt')} Brak zobowiązań — wszystko pod kontrolą.</div>
-                    <button class="btn-back payments-reminder__more" type="button" data-open-payments>Dodaj opłatę</button>
-                </div>
-            `;
+        if (!Array.isArray(summaries) || !summaries.length) {
+            container.innerHTML = '';
             return;
         }
-
-        if (summary.openCount === 0) {
-            const paidText = summary.paidThisMonth > 0 ? ` W tym miesiącu zapłacono ${formatMoney(summary.paidThisMonth)}.` : '';
-            container.innerHTML = `
-                <div class="${cardClass('chart-card payments-reminder payments-reminder--positive')}">
-                    <div class="section-heading">${heading}<p>Wszystkie zobowiązania rozliczone.</p></div>
-                    ${payrollHtml}
-                    <div class="payments-reminder__state payments-reminder__state--ok">${renderMaterialIcon('task_alt')} Wszystko zapłacone — brak otwartych zobowiązań.${escapeHtml(paidText)}</div>
-                    ${more}
-                </div>
-            `;
-            return;
-        }
-
-        const share = revenueTotal > 0 ? (summary.left / revenueTotal) * 100 : null;
-        const shareText = share === null
-            ? 'Brak utargu w wybranym okresie do porównania z zobowiązaniami.'
-            : `Otwarte zobowiązania to ${share.toFixed(1)}% utargu tego okresu.`;
-        const shareTone = summary.overdueCount ? 'is-negative' : share !== null && share > 60 ? 'is-watch' : 'is-positive';
-
-        const openHeading = `<h3>${summary.overdueCount ? renderMaterialIcon('warning', 'is-alert') : renderMaterialIcon('receipt_long')} Opłaty</h3>`;
-        const rows = upcoming.length
-            ? `<div class="payments-reminder__table table-responsive" role="region" aria-label="Najbliższe płatności — przewijalna tabela" tabindex="0">
-                    <table>
-                        <thead>
-                            <tr><th>Zobowiązanie</th><th class="payments-reminder__amount-col">Kwota</th><th>Termin płatności</th></tr>
-                        </thead>
-                        <tbody>${upcoming.map(view => this.buildReminderRow(view)).join('')}</tbody>
-                    </table>
-                </div>`
-            : '<div class="payments-reminder__empty">Brak płatności w najbliższych 14 dniach.</div>';
-
         container.innerHTML = `
-            <div class="${cardClass('chart-card payments-reminder')}">
-                <div class="section-heading">${openHeading}<p>${escapeHtml(shareText)}</p></div>
-                ${payrollHtml}
-                <div class="payments-reminder__grid">
-                    ${this.buildReminderTile('Przeterminowane', summary.overdueAmount, `${summary.overdueCount} ${plural(summary.overdueCount, 'pozycja', 'pozycje', 'pozycji')}`, 'is-negative')}
-                    ${this.buildReminderTile('Do 7 dni', summary.dueSoonAmount, `${summary.dueSoonCount} ${plural(summary.dueSoonCount, 'pozycja', 'pozycje', 'pozycji')}`, 'is-watch')}
-                    ${this.buildReminderTile('Pozostało ogółem', summary.left, `${summary.openCount} ${plural(summary.openCount, 'otwarta', 'otwarte', 'otwartych')}`, shareTone)}
-                </div>
-                ${rows}
-                ${more}
-            </div>
-        `;
-    }
-
-    buildReminderTile(label, value, hint, tone) {
-        return `
-            <div class="payments-reminder__tile ${tone}">
-                <span>${escapeHtml(label)}</span>
-                <strong>${formatMoney(value)}</strong>
-                <span>${escapeHtml(hint)}</span>
+            <div class="${cardClass('chart-card')}">
+                ${buildPayrollReminderHtml(summaries)}
             </div>
         `;
     }
@@ -629,21 +613,17 @@ class AdminRender {
         const subtitle = [getPaymentKindLabel(view.kind), view.contractor].filter(Boolean).join(' · ');
         const due = view.dueDate ? `Termin: ${formatPaymentDate(view.dueDate)}` : 'Bez terminu';
         return `
-            <tr>
-                <td>
-                    <div class="payments-reminder__name">
-                        <span class="cell-primary">${escapeHtml(view.title)}</span>
-                        <span class="cell-secondary">${escapeHtml(subtitle)}</span>
-                    </div>
-                </td>
-                <td class="payments-reminder__amount">${formatMoney(view.amountLeft)}</td>
-                <td>
-                    <div class="payments-reminder__due ${dueTone}">
-                        <span class="cell-primary">${escapeHtml(this.buildReminderDue(view))}</span>
-                        <span class="cell-secondary">${escapeHtml(due)}</span>
-                    </div>
-                </td>
-            </tr>
+            <div class="reminder-row">
+                <div class="reminder-row__main">
+                    <span class="cell-primary">${escapeHtml(view.title)}</span>
+                    <span class="cell-secondary">${escapeHtml(subtitle)}</span>
+                </div>
+                <strong class="reminder-row__amount">${formatMoney(view.amountLeft)}</strong>
+                <div class="reminder-row__due ${dueTone}">
+                    <span class="cell-primary">${escapeHtml(this.buildReminderDue(view))}</span>
+                    <span class="cell-secondary">${escapeHtml(due)}</span>
+                </div>
+            </div>
         `;
     }
 
@@ -727,6 +707,7 @@ class AdminRender {
             return;
         }
         tbody.innerHTML = data.map(day => {
+            if (day.placeholder) return this.buildPlaceholderRow();
             const locationRows = Object.values(day.locations || {})
                 .filter(location => location.hasRevenueData !== false)
                 .sort((left, right) => right.total - left.total)
@@ -752,6 +733,16 @@ class AdminRender {
                 </tr>
             `;
         }).join('');
+    }
+
+    buildPlaceholderRow() {
+        return `
+            <tr class="revenue-row-placeholder" aria-hidden="true">
+                <td><span class="slot-bars"><span></span><span></span></span></td>
+                <td><span class="slot-bars"><span></span><span></span></span></td>
+                ${'<td><span class="slot-bars"><span></span></span></td>'.repeat(4)}
+            </tr>
+        `;
     }
 
     renderEmployeeTable(tbody, stats, catalog) {

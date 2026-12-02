@@ -47,6 +47,54 @@ html, body {
     touch-action: manipulation;
 }
 
+body {
+    isolation: isolate;
+}
+
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    inset: -25vmax;
+    z-index: -1;
+    pointer-events: none;
+    translate: var(--ambient-x, 0px) var(--ambient-y, 0px);
+}
+
+body::before {
+    background:
+        radial-gradient(42vmax 42vmax at 18% 28%, color-mix(in srgb, var(--primary-color) 20%, transparent), transparent 68%),
+        radial-gradient(38vmax 38vmax at 78% 62%, color-mix(in srgb, var(--app-chart-4) 12%, transparent), transparent 70%),
+        radial-gradient(30vmax 30vmax at 52% 90%, color-mix(in srgb, var(--primary-color) 14%, transparent), transparent 70%);
+    animation: ambient-drift-a 26s ease-in-out infinite alternate;
+}
+
+body::after {
+    z-index: -2;
+    translate: calc(var(--ambient-x, 0px) * -0.6) calc(var(--ambient-y, 0px) * -0.4);
+    background:
+        radial-gradient(34vmax 34vmax at 66% 22%, color-mix(in srgb, var(--app-chart-5) 9%, transparent), transparent 70%),
+        radial-gradient(40vmax 40vmax at 30% 80%, color-mix(in srgb, var(--primary-color) 18%, transparent), transparent 72%);
+    animation: ambient-drift-b 34s ease-in-out infinite alternate;
+}
+
+body.admin-page::before,
+body.admin-page::after {
+    opacity: .45;
+}
+
+@keyframes ambient-drift-a {
+    0% { transform: translate3d(-2%, -1%, 0) scale(1); }
+    50% { transform: translate3d(2%, 2%, 0) scale(1.08); }
+    100% { transform: translate3d(-1%, 3%, 0) scale(1.03); }
+}
+
+@keyframes ambient-drift-b {
+    0% { transform: translate3d(2%, 2%, 0) scale(1.05); }
+    50% { transform: translate3d(-2%, -1%, 0) scale(0.98); }
+    100% { transform: translate3d(1%, -3%, 0) scale(1.06); }
+}
+
 h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading); margin: 0; letter-spacing: 0; }
 
 button, .btn, label, th, .sheet-btn,  .week-tab, .summary-kicker, .section-heading h3, .table-head h3, .calc-input-group label {

@@ -103,11 +103,12 @@ export const uiShared = {
         const message = document.getElementById('successMessage');
         const saveFailed = Boolean(saveError);
 
+        sheet.classList.remove('is-copied');
         icon.style.color = getDesignToken('--brand-primary', '#D4521A');
         icon.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">content_copy</span>';
-        title.innerText = saveFailed ? 'Raport niezapisany' : 'Raport zapisany';
+        title.innerText = saveFailed ? 'Lista niezapisana' : 'Lista zapisana';
         message.innerText = saveFailed
-            ? `GitHub nie zapisał raportu. Listę możesz mimo to skopiować i wysłać ręcznie. ${saveError.message || ''}`
+            ? `GitHub nie zapisał listy. Możesz ją mimo to skopiować i wysłać ręcznie. ${saveError.message || ''}`
             : 'Lista jest gotowa — skopiuj ją i wklej na Messengerze.';
         btn.innerText = "Skopiuj";
         btn.style.background = "";
@@ -121,11 +122,12 @@ export const uiShared = {
             btn.innerText = "Skopiowano!";
             title.innerText = 'Lista skopiowana';
             message.innerText = saveFailed
-                ? 'Lista skopiowana, ale raportu nie udało się zapisać. Spróbuj zapisać go ponownie później.'
-                : 'Raport zapisany. Możesz zamknąć to okno.';
+                ? 'Lista skopiowana, ale nie udało się jej zapisać. Spróbuj zapisać ją ponownie później.'
+                : 'Lista zapisana. Możesz zamknąć to okno.';
             btn.style.background = getDesignToken('--success-color', '#7DCE82');
             icon.style.color = getDesignToken('--success-color', '#7DCE82');
             icon.innerHTML = '<span class="material-symbols-rounded" aria-hidden="true">check_circle</span>';
+            sheet.classList.add('is-copied');
             this.triggerConfetti();
             this.startFireworks();
             if (!saveFailed) setTimeout(() => this.closeModals(), 4000);
@@ -140,51 +142,93 @@ export const uiShared = {
         const colors = [
             getDesignToken('--app-chart-1', '#D4521A'),
             getDesignToken('--app-chart-4', '#F6C85F'),
-            getDesignToken('--danger-color', '#FF8F82')
+            getDesignToken('--success-color', '#7DCE82'),
+            getDesignToken('--app-chart-3', '#7AB8FF')
         ];
-        for(let i=0; i<40; i++) {
+        for (let i = 0; i < 52; i++) {
             const el = document.createElement('div');
             el.className = 'confetti-piece';
-            el.style.setProperty('--tx', `${(Math.random()-0.5)*600}px`);
-            el.style.setProperty('--ty', `${-(Math.random()*500+300)}px`);
-            el.style.backgroundColor = colors[Math.floor(Math.random()*colors.length)];
-            el.style.left = '50%'; el.style.bottom = '0';
+            el.style.setProperty('--tx', `${(Math.random() - 0.5) * 720}px`);
+            el.style.setProperty('--ty', `${-(Math.random() * 520 + 280)}px`);
+            el.style.setProperty('--rot', `${(Math.random() - 0.5) * 1080}deg`);
+            el.style.setProperty('--dur', `${1 + Math.random() * 0.6}s`);
+            el.style.setProperty('--size', `${8 + Math.random() * 9}px`);
+            el.style.borderRadius = Math.random() > 0.65 ? '50%' : '3px';
+            el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
             c.appendChild(el);
-            setTimeout(() => el.remove(), 1200);
+            setTimeout(() => el.remove(), 1800);
         }
     },
 
     fireworksInterval: null,
     startFireworks() {
-        if(this.fireworksInterval) return;
+        if (this.fireworksInterval) return;
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         this.fireworksInterval = setInterval(() => {
             if (!visibleSheet()) return this.stopFireworks();
             const c = document.getElementById('confetti-container');
-            const x = Math.random()*100; const y = Math.random()*50+10;
+            const x = Math.random() * 100;
+            const y = Math.random() * 50 + 10;
             const colors = [
-                getDesignToken('--danger-color', '#FF8F82'),
+                getDesignToken('--app-chart-1', '#D4521A'),
                 getDesignToken('--app-chart-4', '#F6C85F'),
-                getDesignToken('--app-chart-3', '#7AB8FF')
+                getDesignToken('--app-chart-3', '#7AB8FF'),
+                getDesignToken('--success-color', '#7DCE82')
             ];
-            const col = colors[Math.floor(Math.random()*colors.length)];
-            for(let i=0; i<20; i++) {
+            const col = colors[Math.floor(Math.random() * colors.length)];
+
+            const flash = document.createElement('div');
+            flash.className = 'firework-flash';
+            flash.style.left = `${x}%`;
+            flash.style.top = `${y}%`;
+            flash.style.color = col;
+            c.appendChild(flash);
+            setTimeout(() => flash.remove(), 800);
+
+            for (let i = 0; i < 30; i++) {
                 const p = document.createElement('div');
                 p.className = 'firework-particle';
-                p.style.backgroundColor = col; p.style.color = col;
-                p.style.left = `${x}%`; p.style.top = `${y}%`;
-                const a = (Math.PI*2*i)/20; const v = 100+Math.random()*50;
-                p.style.setProperty('--tx', `${Math.cos(a)*v}px`);
-                p.style.setProperty('--ty', `${Math.sin(a)*v}px`);
+                p.style.backgroundColor = col;
+                p.style.color = col;
+                p.style.left = `${x}%`;
+                p.style.top = `${y}%`;
+                p.style.setProperty('--size', `${4 + Math.random() * 5}px`);
+                p.style.setProperty('--dur', `${0.9 + Math.random() * 0.45}s`);
+                const a = (Math.PI * 2 * i) / 30 + Math.random() * 0.12;
+                const v = 120 + Math.random() * 110;
+                p.style.setProperty('--tx', `${Math.cos(a) * v}px`);
+                p.style.setProperty('--ty', `${Math.sin(a) * v}px`);
                 c.appendChild(p);
-                setTimeout(() => p.remove(), 1000);
+                setTimeout(() => p.remove(), 1600);
             }
-        }, 800);
+        }, 850);
     },
 
     stopFireworks() {
         if(this.fireworksInterval) clearInterval(this.fireworksInterval);
         this.fireworksInterval = null;
         document.getElementById('confetti-container').innerHTML = '';
+    },
+
+    setupAmbientGlow() {
+        if (this.ambientGlowReady) return;
+        this.ambientGlowReady = true;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        let frame = 0;
+        const update = () => {
+            frame = 0;
+            const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+            const progress = Math.min(1, Math.max(0, window.scrollY / max));
+            document.documentElement.style.setProperty('--ambient-y', `${Math.round(window.scrollY * 0.08)}px`);
+            document.documentElement.style.setProperty('--ambient-x', `${Math.round(Math.sin(progress * Math.PI * 2) * 36)}px`);
+        };
+        const schedule = () => {
+            if (!frame) frame = requestAnimationFrame(update);
+        };
+
+        window.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', schedule);
+        update();
     }
 };

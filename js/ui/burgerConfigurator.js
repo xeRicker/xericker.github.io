@@ -1,4 +1,4 @@
-import { dialogService, enhanceCustomControls, refreshCustomControls } from './components/customControls.js?v=174';
+import { dialogService, enhanceCustomControls, refreshCustomControls } from './components/customControls.js?v=176';
 
 const BURGER_DATA_URL = 'database/burgers.json?v=60';
 

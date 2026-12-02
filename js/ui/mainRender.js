@@ -116,7 +116,6 @@ export const mainRender = {
             <div class="category-header animate-stagger" id="category-${categoryIndex}" data-category-index="${categoryIndex}" style="animation-delay:${idx++*0.02}s">
                 ${renderMaterialIcon(category.icon || CATEGORY_SYMBOLS[category.name] || 'inventory_2', 'category-icon')}
                 <span class="category-title">${escapeHtml(title)}</span>
-                <span class="category-count">${items.length}</span>
             </div>
             <div class="products-grid" data-category-index="${categoryIndex}">
                 ${items.map(p => {

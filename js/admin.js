@@ -1,28 +1,28 @@
-import { apiService } from './services/api.js?v=173';
-import { analytics } from './services/analytics.js?v=3';
-import { reportDateToIso } from './services/reportDates.js';
-import { adminRender } from './ui/adminRender.js?v=181';
-import { adminProducts } from './ui/adminProducts.js?v=171';
-import { createAdminListsPage } from './ui/adminLists.js?v=168';
-import { setupPayrollCalculator } from './ui/payrollCalculator.js?v=168';
+import { apiService } from './services/api.js?v=174';
+import { analytics } from './services/analytics.js?v=4';
+import { listDateToIso } from './services/listDates.js';
+import { adminRender } from './ui/adminRender.js?v=185';
+import { adminProducts } from './ui/adminProducts.js?v=173';
+import { createAdminListsPage } from './ui/adminLists.js?v=170';
+import { setupPayrollCalculator } from './ui/payrollCalculator.js?v=169';
 import { escapeHtml, isLocalhost, renderMaterialIcon } from './utils.js';
-import { dialogService, enhanceCustomControls, refreshCustomControls } from './ui/components/customControls.js?v=174';
+import { dialogService, enhanceCustomControls, refreshCustomControls } from './ui/components/customControls.js?v=176';
 import { getActiveProductCatalog, loadProductCatalog } from './services/products.js?v=163';
-import { getEmployeeDisplayName, isEmployeeVisible, loadEmployeeCatalog } from './services/employees.js?v=169';
-import { adminEmployees } from './ui/adminEmployees.js?v=175';
-import { adminLocations } from './ui/adminLocations.js?v=176';
+import { getEmployeeDisplayName, isEmployeeVisible, loadEmployeeCatalog, resolveEmployee } from './services/employees.js?v=169';
+import { adminEmployees } from './ui/adminEmployees.js?v=176';
+import { adminLocations } from './ui/adminLocations.js?v=177';
 import { adminPayments } from './ui/adminPayments.js?v=107';
 import { adminMarketing } from './ui/adminMarketing.js?v=5';
-import { uiShared } from './ui/shared.js?v=3';
+import { uiShared } from './ui/shared.js?v=5';
 import { createLocationResolver, loadLocationCatalog } from './services/locations.js?v=169';
-import { getPaymentViews, getUpcomingPayments, summarizePayments } from './services/payments.js?v=103';
-import { buildPayrollSummaries } from './services/payroll.js?v=1';
-import { clearAdminAccess, hasValidAdminAccess, isAdminLogoutRequested, requestAdminAccess, saveAdminAccess } from './services/adminAccess.js?v=102';
+import { getPaymentViews, summarizePayments } from './services/payments.js?v=103';
+import { buildPayrollSummaries } from './services/payroll.js?v=2';
+import { clearAdminAccess, hasValidAdminAccess, isAdminLogoutRequested, requestAdminAccess, saveAdminAccess } from './services/adminAccess.js?v=103';
 
 const DEFAULT_DATA_MONTHS = 1;
 const PRELOAD_DATA_MONTHS = 4;
 const AVERAGE_WINDOW_DAYS = 31;
-const REVENUE_PAGE_SIZE = 14;
+const REVENUE_PAGE_SIZE = 7;
 const HEATMAP_MONTHS_PER_PAGE = 1;
 
 let allData = [];
@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         const rawData = await apiService.fetchAllData({ recentMonths: DEFAULT_DATA_MONTHS, onMeta: updateDataLoadInfo });
         if (!rawData.length) {
-            showAdminUnavailable(new Error('GitHub nie zawiera raportów w wybranym zakresie.'));
+            showAdminUnavailable(new Error('GitHub nie zwrócił list w wybranym zakresie.'));
             return;
         }
 
@@ -166,6 +166,7 @@ function setAdminScrollLocked(locked) {
 }
 
 function initUI(data) {
+    uiShared.setupAmbientGlow();
     populateMonthFilter(data);
     enhanceCustomControls();
     setupListeners();
@@ -433,7 +434,7 @@ function syncPayrollDateRange(fullData, { year, month, isAllMonths, isCustomRang
         const newest = fullData[0];
         const oldest = fullData[fullData.length - 1];
         if (newest && oldest) {
-            payrollCalculator?.setDateRange(reportDateToIso(oldest.dateStr), reportDateToIso(newest.dateStr));
+            payrollCalculator?.setDateRange(listDateToIso(oldest.dateStr), listDateToIso(newest.dateStr));
         }
         return;
     }
@@ -448,7 +449,7 @@ function syncPayrollDateRange(fullData, { year, month, isAllMonths, isCustomRang
 function filterByCustomRange(data) {
     if (!isCustomRangeReady()) return data;
     return data.filter(day => {
-        const iso = reportDateToIso(day.dateStr);
+        const iso = listDateToIso(day.dateStr);
         return iso >= customRange.from && iso <= customRange.to;
     });
 }
@@ -484,7 +485,7 @@ function populateRangeBounds(data) {
     const from = document.getElementById('rangeFrom');
     const to = document.getElementById('rangeTo');
     if (!from || !to || !data.length) return;
-    const dates = data.map(day => reportDateToIso(day.dateStr)).filter(Boolean).sort();
+    const dates = data.map(day => listDateToIso(day.dateStr)).filter(Boolean).sort();
     from.max = dates[dates.length - 1];
     to.min = dates[0];
     from.min = dates[0];
@@ -694,11 +695,13 @@ function updateView() {
     const baseData = getActiveWeekData();
 
     currentViewData = baseData;
+    const paymentsSnapshot = getPaymentsSnapshot();
 
     if (ctx) {
         adminRender.renderSummary(document.getElementById('summarySection'), currentViewData, {
             ...getRenderOptions(),
-            revenueTarget: getRevenueTargetKpi()
+            revenueTarget: getRevenueTargetKpi(),
+            paymentsSummary: paymentsSnapshot?.summary
         });
         updateChart();
         adminRender.renderLocationPerformance(
@@ -713,7 +716,8 @@ function updateView() {
         adminRender.renderEmployeeTable(document.querySelector('#employeeTable tbody'), employeeStats, employeeCatalog);
     }
 
-    renderPaymentsReminder();
+    bindPaymentsTile(paymentsSnapshot);
+    renderPayrollReminder();
     renderWeeklyOverview();
     renderRevenueTable();
 }
@@ -730,30 +734,46 @@ function getRevenueTargetKpi() {
     };
 }
 
-function renderPaymentsReminder() {
-    const container = document.getElementById('paymentsReminderSection');
-    if (!container) return;
-    if (!paymentsCatalog) {
-        container.innerHTML = '';
-        return;
-    }
+function getPaymentsSnapshot() {
+    if (!paymentsCatalog) return null;
 
     const reference = new Date();
     const allViews = getPaymentViews(paymentsCatalog, { includeArchived: true }, reference);
     const views = allViews.filter(view => !view.archived);
     const summary = summarizePayments(views, reference, allViews);
-    const upcoming = getUpcomingPayments(views, 14).slice(0, 5);
+    const openViews = views.filter(view => view.isOpen);
     const revenueTotal = currentViewData.reduce((sum, day) => sum + day.total, 0);
-    const payrollSummaries = buildPayrollSummaries(employeeCatalog, statsData, reference);
 
-    adminRender.renderPaymentsReminder(container, {
-        summary,
-        upcoming,
-        revenueTotal,
-        itemCount: paymentsCatalog.items.length,
-        payrollSummaries
-    });
-    container.querySelector('[data-open-payments]')?.addEventListener('click', () => switchAdminPage('payments'));
+    return { summary, openViews, revenueTotal };
+}
+
+function bindPaymentsTile(snapshot) {
+    const tile = document.querySelector('[data-open-payments-tile]');
+    if (!tile || !snapshot) return;
+    tile.addEventListener('click', () => openPaymentsOverlay(snapshot));
+}
+
+async function openPaymentsOverlay(snapshot) {
+    const action = await dialogService.content(
+        adminRender.buildPaymentsOverlay(snapshot),
+        'Opłaty',
+        {
+            actions: [
+                { label: 'Zamknij', value: false },
+                { label: 'Otwórz Opłaty', value: 'open-payments', primary: true }
+            ]
+        }
+    );
+    if (action === 'open-payments') switchAdminPage('payments');
+}
+
+function renderPayrollReminder() {
+    const container = document.getElementById('payrollReminderSection');
+    if (!container) return;
+    adminRender.renderPayrollReminder(
+        container,
+        buildPayrollSummaries(employeeCatalog, statsData, new Date())
+    );
 }
 
 function renderWeeklyOverview() {
@@ -846,7 +866,7 @@ function getChartData() {
     const data = !isCustomRangeReady()
         ? currentViewData
         : currentViewData.filter(day => {
-            const iso = reportDateToIso(day.dateStr);
+            const iso = listDateToIso(day.dateStr);
             return iso >= customRange.from && iso <= customRange.to;
         });
     return data.filter(day => day.hasRevenueData !== false);
@@ -906,9 +926,9 @@ function renderHeatmapSection(data, monthValue) {
     });
 }
 
-function renderPager(container, { page, totalPages, label, onPrev, onNext }) {
+function renderPager(container, { page, totalPages, label, onPrev, onNext, alwaysShow = false }) {
     if (!container) return;
-    if (totalPages <= 1) {
+    if (totalPages <= 1 && !alwaysShow) {
         container.hidden = true;
         container.innerHTML = '';
         return;
@@ -937,19 +957,19 @@ function renderRevenueTable() {
     const revenueData = currentViewData.filter(day => day.hasRevenueData !== false);
     const sorted = [...revenueData].sort((a, b) => compareRevenueRows(a, b, revenueSort));
     const pager = document.getElementById('revenueTablePager');
-    const monthValue = document.getElementById('monthFilter')?.value || '';
-    const isPaged = monthValue === 'all' || monthValue === 'custom';
-    const totalPages = isPaged ? Math.max(1, Math.ceil(sorted.length / REVENUE_PAGE_SIZE)) : 1;
+    const totalPages = Math.max(1, Math.ceil(sorted.length / REVENUE_PAGE_SIZE));
     revenuePage = Math.min(revenuePage, totalPages - 1);
-    const pageRows = isPaged
-        ? sorted.slice(revenuePage * REVENUE_PAGE_SIZE, (revenuePage + 1) * REVENUE_PAGE_SIZE)
-        : sorted;
+    const pageRows = sorted.slice(revenuePage * REVENUE_PAGE_SIZE, (revenuePage + 1) * REVENUE_PAGE_SIZE);
+    const slotRows = sorted.length
+        ? Array.from({ length: REVENUE_PAGE_SIZE }, (_, index) => pageRows[index] || { placeholder: true, key: `slot-${index}` })
+        : [];
 
-    adminRender.renderTable(document.querySelector('#revenueTable tbody'), pageRows, getRenderOptions());
+    adminRender.renderTable(document.querySelector('#revenueTable tbody'), slotRows, getRenderOptions());
     renderPager(pager, {
         page: revenuePage,
         totalPages,
         label: `Strona ${revenuePage + 1} z ${totalPages}`,
+        alwaysShow: true,
         onPrev: () => {
             revenuePage -= 1;
             renderRevenueTable();
@@ -1045,6 +1065,7 @@ function initCalculator() {
         defaultRate: 30,
         employeeLabel: name => getEmployeeDisplayName(name, employeeCatalog),
         isEmployeeAvailable: name => isEmployeeVisible(name, employeeCatalog),
+        getEmployeePayroll: name => resolveEmployee(name, employeeCatalog)?.payroll,
         showLocationPills: false
     });
 

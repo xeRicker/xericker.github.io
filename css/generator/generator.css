@@ -247,13 +247,6 @@ input:focus { outline: none; }
     letter-spacing: var(--label-tracking);
 }
 
-.category-count {
-    color: var(--text-muted);
-    font-size: 12px;
-    font-weight: 700;
-    white-space: nowrap;
-}
-
 .category-icon {
     display: inline-grid;
     place-items: center;
@@ -293,8 +286,8 @@ input:focus { outline: none; }
     gap: 8px;
     min-height: var(--tap-min);
     padding: 0 12px;
-    border: 1px solid var(--app-border-strong);
-    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
     background: var(--surface-raised);
     color: var(--text-muted);
 }
@@ -395,7 +388,7 @@ input:focus { outline: none; }
     box-shadow: 0 0 15px color-mix(in srgb, var(--primary-color) 15%, transparent);
     background: color-mix(in srgb, var(--primary-color) 8%, transparent);
 }
-.product-card.active .product-name { color: var(--primary-hover); font-weight: 700; }
+.product-card.active .product-name { color: var(--primary-hover); }
 
 .product-card.type-toggle:focus-within {
     border-color: var(--border-focused);
@@ -508,9 +501,11 @@ input:focus { outline: none; }
 
 .floating-bar {
     position: fixed;
-    bottom: 0; left: 0; width: 100%;
+    bottom: 0; left: 0; right: 0;
+    width: min(100%, 600px);
+    margin-inline: auto;
     padding: 16px 20px calc(8px + env(safe-area-inset-bottom)) 20px;
-    background: var(--bg-color);
+    background: transparent;
     display: flex;
     justify-content: center;
     gap: 16px;
@@ -544,6 +539,10 @@ input:focus { outline: none; }
     cursor: pointer;
 }
 .reset-button { color: var(--danger-color); }
+.icon-button.reset-button {
+    background: var(--surface-raised);
+    border-color: var(--border-color);
+}
 
 .overlay {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
@@ -556,7 +555,9 @@ input:focus { outline: none; }
 
 .bottom-sheet {
     position: fixed;
-    bottom: 0; left: 0; width: 100%;
+    bottom: 0; left: 0; right: 0;
+    width: min(100%, 600px);
+    margin-inline: auto;
     background: var(--surface-color);
     border-top-left-radius: 24px;
     border-top-right-radius: 24px;
@@ -572,6 +573,7 @@ input:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
     .bottom-sheet,
     .overlay { transition: none; }
+    #successSheet.is-copied { animation: none; }
 }
 
 .sheet-handle {
@@ -584,13 +586,6 @@ input:focus { outline: none; }
     margin-bottom: 24px;
     font-size: 24px;
     color: var(--text-primary);
-}
-
-.sheet-summary {
-    margin: -12px 0 20px;
-    color: var(--text-secondary);
-    font-size: 14px;
-    line-height: 1.4;
 }
 
 .sheet-actions { display: flex; flex-direction: column; gap: 12px; }
@@ -619,13 +614,14 @@ input:focus { outline: none; }
 .cancel-btn:active { background: color-mix(in srgb, var(--danger-color) 22%, var(--surface-raised)); }
 
 .success-icon-wrapper {
-    width: 80px; height: 80px;
+    width: 96px; height: 96px;
     border-radius: 50%;
     background: color-mix(in srgb, var(--primary-color) 15%, transparent);
     display: flex; align-items: center; justify-content: center;
-    margin: 0 auto 20px auto;
+    margin: 0 auto 18px auto;
     transition: background 0.3s;
 }
+.success-icon-wrapper .material-symbols-rounded { font-size: 48px; }
 .success-msg {
     font-size: 14px;
     color: var(--text-secondary);
@@ -637,6 +633,32 @@ input:focus { outline: none; }
     background: var(--primary-fill);
     color: var(--app-text-inverse);
     border: none;
+}
+
+#successSheet.is-copied {
+    box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--success-color) 55%, transparent),
+        0 0 0 1px color-mix(in srgb, var(--success-color) 28%, transparent),
+        0 0 40px color-mix(in srgb, var(--success-color) 26%, transparent),
+        0 0 90px color-mix(in srgb, var(--primary-color) 16%, transparent);
+    animation: success-sheet-glow 2.6s ease-in-out infinite;
+}
+
+@keyframes success-sheet-glow {
+    0%, 100% {
+        box-shadow:
+            inset 0 0 0 1px color-mix(in srgb, var(--success-color) 55%, transparent),
+            0 0 0 1px color-mix(in srgb, var(--success-color) 28%, transparent),
+            0 0 40px color-mix(in srgb, var(--success-color) 26%, transparent),
+            0 0 90px color-mix(in srgb, var(--primary-color) 16%, transparent);
+    }
+    50% {
+        box-shadow:
+            inset 0 0 0 1px color-mix(in srgb, var(--success-color) 75%, transparent),
+            0 0 0 1px color-mix(in srgb, var(--success-color) 42%, transparent),
+            0 0 56px color-mix(in srgb, var(--success-color) 38%, transparent),
+            0 0 120px color-mix(in srgb, var(--primary-color) 24%, transparent);
+    }
 }
 
 .sheet-close-btn {

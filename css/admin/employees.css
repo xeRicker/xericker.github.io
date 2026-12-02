@@ -1,6 +1,6 @@
 .employee-add-form { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; gap: 8px; margin-bottom: 16px; }
 .admin-employee-list { display: grid; gap: 8px; }
-.admin-employee-row { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: var(--radius-sm); }
+.admin-employee-row { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); }
 .admin-employee-row.is-disabled { opacity: 1; }
 .admin-employee-row.is-disabled .admin-product-main strong { color: var(--text-secondary); }
 .admin-employee-row.is-disabled .admin-employee-avatar { opacity: .65; }

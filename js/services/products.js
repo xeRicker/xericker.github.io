@@ -1,5 +1,5 @@
 import { CATEGORIES } from '../config/data.js';
-import { apiService } from './api.js?v=173';
+import { apiService } from './api.js?v=174';
 
 const CATEGORY_ICONS = {
     "🥩": "restaurant",

@@ -1,6 +1,6 @@
 import { isLocalhost } from '../utils.js';
 import { authService } from './auth.js?v=101';
-import { dialogService } from '../ui/components/customControls.js?v=174';
+import { dialogService } from '../ui/components/customControls.js?v=176';
 
 const ADMIN_AUTH_STORAGE_KEY = 'burbone-admin-access';
 const ADMIN_FORCE_LOGIN_STORAGE_KEY = 'burbone-admin-force-login';
@@ -66,7 +66,7 @@ export async function requestAdminAccess() {
 async function askForAdminPassword() {
     let notice;
     for (;;) {
-        const pass = await dialogService.prompt("Podaj hasło administratora.", "Burbone Admin", {
+        const pass = await dialogService.prompt("", "Burbone Admin", {
             type: 'password',
             inputmode: 'numeric',
             autocomplete: 'current-password',

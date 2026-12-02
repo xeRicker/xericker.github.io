@@ -404,12 +404,6 @@
     color: var(--text-secondary);
 }
 
-.icon-action--move {
-    color: var(--primary-hover);
-    background: var(--primary-soft);
-    border-color: color-mix(in srgb, var(--primary-color) 34%, var(--border-color));
-}
-
 .icon-action--danger:hover {
     border-color: var(--danger-color);
     color: var(--danger-color);
@@ -460,9 +454,10 @@
 }
 
 .type-switch.is-toggle {
-    background: var(--primary-color);
-    border-color: var(--primary-color);
-    box-shadow: 0 0 16px color-mix(in srgb, var(--primary-color) 18%, transparent);
+    background: var(--app-chart-5);
+    border-color: var(--app-chart-5);
+    color: var(--app-text-inverse);
+    box-shadow: 0 0 16px color-mix(in srgb, var(--app-chart-5) 18%, transparent);
 }
 
 .type-switch.is-toggle::after {
@@ -470,9 +465,9 @@
 }
 
 .type-switch.is-quantity {
-    background: color-mix(in srgb, var(--app-chart-3) 16%, transparent);
-    border-color: color-mix(in srgb, var(--app-chart-3) 62%, var(--border-color));
-    color: var(--app-chart-3);
+    background: var(--app-chart-3);
+    border-color: var(--app-chart-3);
+    color: var(--app-text-inverse);
     box-shadow: 0 0 18px color-mix(in srgb, var(--app-chart-3) 18%, transparent);
 }
 
@@ -507,7 +502,7 @@
     gap: 12px;
     background: var(--bg-color);
     border: 1px solid color-mix(in srgb, var(--text-primary) 8%, transparent);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
     padding: 8px 12px;
     transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
 }
@@ -524,6 +519,13 @@
     color: var(--text-muted);
     flex: 0 0 auto;
     cursor: grab;
+    touch-action: none;
+}
+
+.drag-handle:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+    border-radius: var(--radius-sm);
 }
 
 .admin-product-main {
@@ -535,6 +537,11 @@
     display: block;
     color: var(--text-primary);
     margin-bottom: 4px;
+}
+
+.admin-product-row .admin-product-main strong {
+    font-size: 16px;
+    margin-bottom: 0;
 }
 
 .empty-products {

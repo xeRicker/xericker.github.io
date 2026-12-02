@@ -1,6 +1,6 @@
 import { GITHUB_CONFIG } from '../config/config.js';
 import { isLocalhost } from '../utils.js';
-import { getMonthKeyFromReportDate, getMonthKeyFromReportFileName, getReportKey } from './reportDates.js';
+import { getMonthKeyFromListDate, getMonthKeyFromListFileName, getListKey } from './listDates.js';
 import { generateMockReports } from './mockData.js?v=101';
 import { reportCache } from './reportCache.js?v=102';
 
@@ -12,7 +12,7 @@ const READ_RESOURCE_LABELS = {
     Locations: 'punkty',
     Payments: 'opłaty',
     Settings: 'ustawienia',
-    'Report index': 'lista raportów'
+    'Report index': 'indeks list'
 };
 
 class ApiService {
@@ -208,11 +208,11 @@ class ApiService {
     }
 
     getMonthKeyFromDateString(dateString) {
-        return getMonthKeyFromReportDate(dateString);
+        return getMonthKeyFromListDate(dateString);
     }
 
     getMonthKeyFromFileName(fileName) {
-        return getMonthKeyFromReportFileName(fileName);
+        return getMonthKeyFromListFileName(fileName);
     }
 
     getReportMonthKeys(reports) {
@@ -520,8 +520,8 @@ class ApiService {
     }
 
     mergeLocalReports(localReports, generatedReports) {
-        const taken = new Set(localReports.map(getReportKey));
-        return localReports.concat(generatedReports.filter(report => !taken.has(getReportKey(report))));
+        const taken = new Set(localReports.map(getListKey));
+        return localReports.concat(generatedReports.filter(report => !taken.has(getListKey(report))));
     }
 
     async getMockData() {

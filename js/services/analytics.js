@@ -1,6 +1,6 @@
 import { calculateHours } from '../utils.js';
 import { calculateCashDesk, calculateEffectiveRevenue, calculateGlovoNet } from './revenue.js';
-import { parseReportDate } from './reportDates.js';
+import { parseListDate } from './listDates.js';
 import { slugifyLocation } from './locations.js?v=168';
 
 class AnalyticsService {
@@ -10,7 +10,7 @@ class AnalyticsService {
             .filter(r => r?.date && r?.location)
             .forEach(r => {
             if (!map.has(r.date)) {
-                const dateObj = parseReportDate(r.date);
+                const dateObj = parseListDate(r.date);
                 if (!dateObj) return;
                 map.set(r.date, {
                     dateStr: r.date,

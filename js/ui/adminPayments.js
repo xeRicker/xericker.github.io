@@ -1,4 +1,4 @@
-import { apiService } from '../services/api.js?v=173';
+import { apiService } from '../services/api.js?v=174';
 import {
     PAYMENT_FILTERS,
     PAYMENT_KINDS,
@@ -19,7 +19,7 @@ import {
     toIsoDate
 } from '../services/payments.js?v=103';
 import { escapeHtml, formatMoney, renderMaterialIcon } from '../utils.js';
-import { dialogService, enhanceCustomControls } from './components/customControls.js?v=174';
+import { dialogService, enhanceCustomControls } from './components/customControls.js?v=176';
 import { noticeService } from './components/notice.js?v=103';
 import { openPaymentEditDialog } from './components/paymentEditDialog.js?v=2';
 import { loadSettings, normalizeSettings, saveSettings } from '../services/settings.js?v=1';

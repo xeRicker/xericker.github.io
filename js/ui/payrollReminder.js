@@ -1,4 +1,5 @@
-import { escapeHtml, formatMoney, renderMaterialIcon } from '../utils.js';
+import { escapeHtml, formatDecimal, formatMoney, renderMaterialIcon } from '../utils.js';
+import { EMPLOYEE_COLORS } from '../config/data.js';
 
 function formatShortDate(date) {
     return `${String(date.getDate()).padStart(2, '0')}.${String(date.getMonth() + 1).padStart(2, '0')}`;
@@ -21,6 +22,15 @@ function formatDays(count) {
     return `za ${count} dni`;
 }
 
+function buildAvatarLetter(name) {
+    return String(name).trim().charAt(0).toUpperCase() || '?';
+}
+
+function buildAvatarColor(name) {
+    const firstName = String(name).trim().split(/\s+/)[0] || '';
+    return EMPLOYEE_COLORS[firstName] || 'var(--primary-color)';
+}
+
 function buildDue(summary) {
     if (summary.warning) {
         return `
@@ -29,7 +39,7 @@ function buildDue(summary) {
         `;
     }
     return `
-        <span class="cell-primary">Wypłata ${escapeHtml(formatShortDate(summary.payday))}</span>
+        <span class="cell-primary">${escapeHtml(formatShortDate(summary.payday))}</span>
         <span class="cell-secondary">${escapeHtml(formatDays(summary.daysUntilPayday))}</span>
     `;
 }
@@ -38,25 +48,27 @@ export function buildPayrollReminderHtml(summaries) {
     if (!Array.isArray(summaries) || !summaries.length) return '';
 
     const rows = summaries.map(summary => `
-        <div class="payroll-reminder__row">
-            <div class="payroll-reminder__person">
-                <span class="cell-primary">${escapeHtml(summary.employeeName)}</span>
-                <span class="cell-secondary">${escapeHtml(`${summary.hours.toFixed(1)} h · ${formatPeriod(summary.periodStart, summary.periodEnd)}`)}</span>
+        <div class="reminder-row">
+            <div class="reminder-row__main reminder-row__main--person">
+                <span class="reminder-row__avatar" style="--avatar-color: ${buildAvatarColor(summary.employeeName)}" aria-hidden="true">${escapeHtml(buildAvatarLetter(summary.employeeName))}</span>
+                <span class="reminder-row__person">
+                    <span class="cell-primary">${escapeHtml(summary.employeeName)}</span>
+                    <span class="cell-secondary">${escapeHtml(`${formatDecimal(summary.hours)} h · ${formatPeriod(summary.periodStart, summary.periodEnd)}`)}</span>
+                </span>
             </div>
-            <strong class="payroll-reminder__amount">${summary.isConfigured ? escapeHtml(formatMoney(summary.amount)) : '—'}</strong>
-            <div class="payroll-reminder__due ${summary.warning ? `is-${summary.warning.tone}` : ''}">
+            <strong class="reminder-row__amount">${summary.isConfigured ? escapeHtml(formatMoney(summary.amount)) : '—'}</strong>
+            <div class="reminder-row__due ${summary.warning ? `is-${summary.warning.tone}` : ''}">
                 ${buildDue(summary)}
             </div>
         </div>
     `).join('');
 
     return `
-        <div class="payroll-reminder">
+        <div class="reminder-section">
             <div class="section-heading">
                 <h3>${renderMaterialIcon('badge')} Wypłaty</h3>
-                <p>Naliczenia na najbliższą wypłatę</p>
             </div>
-            <div class="payroll-reminder__list">${rows}</div>
+            <div class="reminder-list">${rows}</div>
         </div>
     `;
 }

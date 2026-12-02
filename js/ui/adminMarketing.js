@@ -1,7 +1,7 @@
 import { MARKETING_BRAND, MARKETING_POST_TYPES } from '../config/marketing.js?v=3';
 import { buildMarketingPost, loadMarketingBurgers } from '../services/marketing.js?v=4';
 import { copyText, escapeHtml, renderMaterialIcon } from '../utils.js';
-import { dialogService, enhanceCustomControls } from './components/customControls.js?v=174';
+import { dialogService, enhanceCustomControls } from './components/customControls.js?v=176';
 import { noticeService } from './components/notice.js?v=103';
 
 const MARKETING_OPTIONS = [

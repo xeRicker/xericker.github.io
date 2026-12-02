@@ -265,7 +265,7 @@ select:focus,
 }
 
 .floating-bar {
-    background: var(--bg-color);
+    background: transparent;
 }
 
 .overlay {
@@ -547,7 +547,6 @@ tbody tr:hover td,
 .point-pill--accent,
 .calc-breakdown-pill.is-main,
 
-.type-switch.is-toggle,
 .product-icon-option.is-selected {
     background: color-mix(in srgb, var(--primary-color) 12%, var(--surface-raised));
     border-color: color-mix(in srgb, var(--primary-color) 48%, var(--border-color));
@@ -581,8 +580,6 @@ tbody tr:hover td,
     border-color: color-mix(in srgb, var(--glovo-color) 38%, var(--border-color)) !important;
     color: var(--glovo-color);
 }
-
-.type-switch.is-quantity,
 
 .summary-icon-badge--cards,
 .summary-icon-badge--event {
@@ -925,8 +922,6 @@ a:focus-visible,
 .calc-breakdown-label,
 .weekly-card__label,
 .payment-tile__label,
-.payments-reminder__tile span,
-.payments-reminder__tile strong + span,
 .admin-pager__label,
 .heatmap-month-title,
 .tt-label,
@@ -943,7 +938,6 @@ a:focus-visible,
 
 .summary-box p,
 .payment-tile__value,
-.payments-reminder__tile strong,
 .weekly-card__total,
 .payment-row__money strong,
 .calc-res-item p,
@@ -957,7 +951,6 @@ a:focus-visible,
 
 .summary-box p { font-size: var(--font-size-xl); }
 .payment-tile__value,
-.payments-reminder__tile strong,
 .weekly-card__total,
 .payment-row__money strong,
 .calc-res-item p { font-size: var(--font-size-xl); }
@@ -1063,7 +1056,6 @@ a:focus-visible,
 }
 
 .payment-badge,
-.weekly-flag,
 .filter-chip,
 
 .point-pill,
@@ -1224,7 +1216,6 @@ select,
 .icon-action:disabled,
 .icon-action:disabled:hover { border-color: var(--border-color); color: var(--text-muted); }
 .icon-action--danger:hover { border-color: var(--danger-color); color: var(--danger-color); }
-.icon-action--move { border-color: color-mix(in srgb, var(--primary-color) 34%, var(--border-color)); background: var(--primary-soft); color: var(--primary-hover); }
 
 .chart-btn {
     border-color: var(--border-color);
@@ -1261,17 +1252,6 @@ select,
 .icon-picker-button {
     min-height: var(--control-height);
 }
-.type-switch.is-toggle {
-    background: var(--surface-raised);
-    border-color: var(--border-focused);
-    color: var(--text-primary);
-}
-.type-switch.is-quantity {
-    background: color-mix(in srgb, var(--app-chart-3) 16%, var(--surface-raised));
-    border-color: color-mix(in srgb, var(--app-chart-3) 58%, var(--border-color));
-    color: var(--app-chart-3);
-}
-
 .admin-save-btn.is-clean,
 .admin-save-btn:disabled {
     background: transparent;

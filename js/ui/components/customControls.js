@@ -332,4 +332,4 @@ function removeExistingCustomControl(element) {
     }
 }
 
-export { dialogService } from './dialogService.js?v=1';
+export { dialogService } from './dialogService.js?v=3';

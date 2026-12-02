@@ -1,4 +1,4 @@
-import { apiService } from '../services/api.js?v=174';
+import { apiService } from '../services/api.js?v=175';
 import { createId } from '../services/products.js?v=162';
 import { loadEmployeeCatalog, normalizeEmployeeCatalog } from '../services/employees.js?v=169';
 import { normalizePayroll } from '../services/payroll.js?v=2';

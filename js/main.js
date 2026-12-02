@@ -2,7 +2,7 @@ import { EMPLOYEE_COLORS, TIME_PRESETS } from './config/data.js';
 import { mainRender } from './ui/mainRender.js?v=165';
 import { uiShared } from './ui/shared.js?v=5';
 import { storageService } from './services/storage.js';
-import { apiService } from './services/api.js?v=174';
+import { apiService } from './services/api.js?v=175';
 import { calculateCashDesk } from './services/revenue.js';
 import { escapeHtml, getFormattedDate, normalizeText, parseAmountInput } from './utils.js';
 import { setupPayrollCalculator } from './ui/payrollCalculator.js?v=169';
@@ -430,6 +430,16 @@ async function generateList() {
                 { destructive: true, confirmLabel: 'Nadpisz' }
             );
             if (!overwrite) return;
+        }
+
+        const photos = attachmentFields?.getSelectedPhotos() || [];
+        if (photos.length) {
+            data.attachments = {};
+            for (const photo of photos) {
+                const path = `database/attachments/${selectedLocation.path}/${date}/${photo.fileName}`;
+                await apiService.saveAttachment(path, photo.blob);
+                data.attachments[photo.key] = path;
+            }
         }
 
         await apiService.saveReport(data, selectedLocation.path);

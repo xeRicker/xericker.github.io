@@ -90,6 +90,47 @@ class ApiService {
         await reportCache.deleteEntry(REPORT_INDEX_KEY);
     }
 
+    async saveAttachment(path, blob) {
+        if (isLocalhost()) {
+            let response;
+            try {
+                response = await fetch(path, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': blob.type || 'image/jpeg' },
+                    body: blob
+                });
+            } catch {
+                throw new Error(`Nie udało się zapisać zdjęcia ${path}. Zapis lokalny działa tylko przez \`node dev-server.js\`.`);
+            }
+
+            if (!response.ok) {
+                throw new Error(`Serwer odpowiedział HTTP ${response.status} na zapis zdjęcia ${path}. Zapis lokalny działa tylko przez \`node dev-server.js\`.`);
+            }
+            return;
+        }
+
+        const url = `${this.baseUrl}${path}`;
+        let sha;
+        const getRes = await this.fetchGithub(url, { method: 'GET', headers: this.headers }, path);
+        if (getRes.ok) {
+            const file = await getRes.json();
+            sha = file.sha;
+        } else if (getRes.status !== 404) {
+            throw await this.createGithubApiError(getRes, path);
+        }
+
+        const content = await blobToBase64(blob);
+        const body = { message: `Update attachment ${path}`, content, sha };
+        const res = await this.fetchGithub(url, { method: 'PUT', headers: this.headers, body: JSON.stringify(body) }, path);
+        if (!res.ok) throw await this.createGithubApiError(res, path);
+    }
+
+    getAttachmentUrl(path) {
+        if (isLocalhost()) return path;
+        const encodedPath = String(path).split('/').map(encodeURIComponent).join('/');
+        return `https://raw.githubusercontent.com/${GITHUB_CONFIG.REPO_OWNER}/${GITHUB_CONFIG.REPO_NAME}/main/${encodedPath}`;
+    }
+
     async fetchProducts() {
         const path = 'database/products.json';
 
@@ -535,3 +576,20 @@ class ApiService {
 }
 
 export const apiService = new ApiService();
+
+function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+            const result = String(reader.result || '');
+            const comma = result.indexOf(',');
+            if (comma === -1) {
+                reject(new Error('Nie udało się odczytać zdjęcia do wysyłki.'));
+                return;
+            }
+            resolve(result.slice(comma + 1));
+        };
+        reader.onerror = () => reject(new Error('Nie udało się odczytać zdjęcia do wysyłki.'));
+        reader.readAsDataURL(blob);
+    });
+}

@@ -13,6 +13,8 @@ const contentTypes = {
     '.json': 'application/json; charset=utf-8',
     '.txt': 'text/plain; charset=utf-8',
     '.png': 'image/png',
+    '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg',
     '.ico': 'image/x-icon'
 };
 
@@ -87,6 +89,39 @@ function readRequestBody(req) {
     });
 }
 
+function readBinaryBody(req) {
+    return new Promise((resolve, reject) => {
+        const chunks = [];
+        let size = 0;
+        req.on('data', chunk => {
+            size += chunk.length;
+            if (size > 8 * 1024 * 1024) {
+                reject(new Error('Request body too large'));
+                req.destroy();
+                return;
+            }
+            chunks.push(chunk);
+        });
+        req.on('end', () => resolve(Buffer.concat(chunks)));
+        req.on('error', reject);
+    });
+}
+
+async function handleAttachmentWrite(req, res, targetPath) {
+    try {
+        if (!String(req.headers['content-type'] || '').startsWith('image/')) {
+            send(res, 415, JSON.stringify({ ok: false, error: 'Unsupported content type' }), 'application/json; charset=utf-8');
+            return;
+        }
+        const body = await readBinaryBody(req);
+        await fs.promises.mkdir(path.dirname(targetPath), { recursive: true });
+        await fs.promises.writeFile(targetPath, body);
+        send(res, 200, JSON.stringify({ ok: true }), 'application/json; charset=utf-8');
+    } catch (error) {
+        send(res, 400, JSON.stringify({ ok: false, error: error.message }), 'application/json; charset=utf-8');
+    }
+}
+
 async function handleProductsWrite(req, res, targetPath) {
     try {
         const body = await readRequestBody(req);
@@ -132,7 +167,15 @@ const server = http.createServer(async (req, res) => {
     }
 
     const databaseRoot = path.join(root, 'database');
+    const attachmentsRoot = path.join(databaseRoot, 'attachments');
     const isDatabaseJson = targetPath.startsWith(databaseRoot) && path.extname(targetPath) === '.json';
+    const isDatabaseAttachment = targetPath.startsWith(attachmentsRoot + path.sep)
+        && ['.jpg', '.jpeg'].includes(path.extname(targetPath).toLowerCase());
+
+    if ((req.method === 'PUT' || req.method === 'POST') && isDatabaseAttachment) {
+        await handleAttachmentWrite(req, res, targetPath);
+        return;
+    }
 
     if ((req.method === 'PUT' || req.method === 'POST') && isDatabaseJson) {
         await handleProductsWrite(req, res, targetPath);

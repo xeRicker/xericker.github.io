@@ -27,7 +27,12 @@
 }
 
 .admin-list-panel,
-.admin-list-preview { overflow: hidden; }
+.admin-list-preview {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: var(--lists-panel-height);
+}
 .admin-list-panel .admin-category-head,
 .admin-list-preview__head { min-height: 58px; padding: 16px 20px; background: var(--surface-raised); border-bottom: 1px solid var(--border-color); }
 .admin-category-title h4,
@@ -55,14 +60,16 @@
 }
 
 .admin-lists-layout {
+    --lists-panel-height: min(640px, 72vh);
     display: grid;
     grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
     gap: 16px;
-    align-items: start;
+    align-items: stretch;
 }
 
 .admin-list-items {
-    max-height: min(560px, 62vh);
+    flex: 1 1 auto;
+    min-height: 0;
     margin-top: 16px;
     overflow-y: auto;
     padding-right: 8px;
@@ -167,8 +174,8 @@
 }
 
 .admin-list-copy-preview {
-    min-height: 300px;
-    max-height: 620px;
+    flex: 1 1 auto;
+    min-height: 0;
     overflow: auto;
     margin: 0;
     padding: 16px;
@@ -852,17 +859,18 @@
         grid-template-columns: 1fr;
     }
 
+    .admin-lists-layout {
+        --lists-panel-height: min(520px, 62vh);
+    }
+
     .admin-list-preview__head {
         align-items: stretch;
         flex-direction: column;
     }
-
-    .admin-list-items {
-        max-height: 55vh;
-    }
 }
 
 .admin-list-attachments {
+    flex: 0 0 auto;
     display: grid;
     gap: 8px;
     margin-top: 16px;

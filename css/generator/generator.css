@@ -276,8 +276,9 @@ input:focus { outline: none; }
     gap: 8px;
     padding: 8px 0;
     margin-bottom: 8px;
-    background: var(--bg-color);
-    border-bottom: 1px solid var(--border-color);
+    background: color-mix(in srgb, var(--bg-color) 74%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
 }
 
 .product-search {

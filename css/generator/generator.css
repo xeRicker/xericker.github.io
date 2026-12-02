@@ -500,6 +500,10 @@ input:focus { outline: none; }
 
 .spacer-bottom { height: 100px; }
 
+.attachments-card {
+    margin-top: 24px;
+}
+
 .attachments-hint {
     margin: 0 0 var(--space-4);
     color: var(--text-muted);

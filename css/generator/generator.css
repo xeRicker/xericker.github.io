@@ -499,6 +499,105 @@ input:focus { outline: none; }
 
 .spacer-bottom { height: 100px; }
 
+.attachments-hint {
+    margin: 0 0 var(--space-4);
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.attachments-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.attachment-field {
+    display: grid;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-color);
+}
+
+.attachment-field__label {
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.attachment-field__preview {
+    width: 100%;
+    max-width: 220px;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+}
+
+.attachment-field__preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.attachment-field__size {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.attachment-dialog__image {
+    display: block;
+    width: 100%;
+    max-height: 60vh;
+    object-fit: contain;
+    border-radius: var(--radius-sm);
+}
+
+.attachment-dialog__meta {
+    margin: 8px 0 0;
+    color: var(--text-muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+.attachment-field__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.attachment-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background: var(--surface-raised);
+    color: var(--text-primary);
+    font: 600 13px var(--font-body);
+    cursor: pointer;
+}
+
+.attachment-action:hover {
+    border-color: color-mix(in srgb, var(--primary-color) 45%, var(--border-color));
+}
+
+.attachment-action--remove {
+    color: var(--danger-color);
+}
+
+.attachment-action:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+@media (max-width: 700px) {
+    .attachments-grid { grid-template-columns: 1fr; }
+}
+
 .floating-bar {
     position: fixed;
     bottom: 0; left: 0; right: 0;

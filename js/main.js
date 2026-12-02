@@ -12,6 +12,7 @@ import { getActiveEmployees, getEmployeeDisplayName, isEmployeeVisible, loadEmpl
 import { getSelectableLocations, loadLocationCatalog } from './services/locations.js?v=168';
 import { buildListText } from './services/listFormatter.js';
 import { setupBurgerConfigurator } from './ui/burgerConfigurator.js?v=165';
+import { createAttachmentFields } from './ui/generatorAttachments.js?v=1';
 import { needsAdminAccess, requestAdminAccess, saveAdminAccess } from './services/adminAccess.js?v=103';
 import { noticeService } from './ui/components/notice.js?v=103';
 
@@ -22,6 +23,7 @@ let workerCalculator = null;
 let productCatalog = null;
 let temporaryEmployeeCounter = 0;
 let burgerConfiguratorReady = false;
+let attachmentFields = null;
 let employeeCatalog = null;
 let locationCatalog = null;
 let isListBusy = false;
@@ -41,6 +43,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     uiShared.renderCatalogStatus(apiService.takeReadFailures());
     mainRender.renderEmployees(document.getElementById('employees'), getActiveEmployees(employeeCatalog), EMPLOYEE_COLORS, TIME_PRESETS);
     mainRender.renderProducts(document.getElementById('products'), productCatalog);
+    attachmentFields = createAttachmentFields();
     mainRender.renderLocations(document.getElementById('locationOptions'), getSelectableLocations(locationCatalog));
     renderCategoryNav();
     setupProductSearch();

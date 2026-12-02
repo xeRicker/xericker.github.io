@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:FILL@0&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=224">
+  <link rel="stylesheet" href="style.css?v=225">
 </head>
 <body>
 
@@ -91,6 +91,45 @@
       </div>
       <p id="productSearchEmpty" class="product-search-empty" hidden>Brak produktów dla tej frazy.</p>
       <div id="products"></div>
+    </div>
+
+    <div class="card card--section section-card attachments-card animate-stagger">
+      <h2><span class="title-icon material-symbols-rounded" aria-hidden="true">add_a_photo</span> Załączniki</h2>
+      <p class="attachments-hint">Opcjonalnie — zdjęcie trafi do zapisanej listy.</p>
+      <div class="attachments-grid">
+        <div class="attachment-field" data-attachment="meat">
+          <span class="attachment-field__label">Mięso</span>
+          <div class="attachment-field__preview" data-attachment-preview hidden></div>
+          <span class="attachment-field__size" data-attachment-size hidden></span>
+          <div class="attachment-field__actions">
+            <button class="attachment-action" type="button" data-attachment-capture>
+              <span class="material-symbols-rounded" aria-hidden="true">photo_camera</span>
+              <span data-attachment-capture-label>Zrób zdjęcie</span>
+            </button>
+            <button class="attachment-action attachment-action--remove" type="button" data-attachment-remove hidden>
+              <span class="material-symbols-rounded" aria-hidden="true">delete</span>
+              Usuń
+            </button>
+          </div>
+          <input class="attachment-input" type="file" accept="image/*" capture="environment" data-attachment-input hidden>
+        </div>
+        <div class="attachment-field" data-attachment="buns">
+          <span class="attachment-field__label">Bułki</span>
+          <div class="attachment-field__preview" data-attachment-preview hidden></div>
+          <span class="attachment-field__size" data-attachment-size hidden></span>
+          <div class="attachment-field__actions">
+            <button class="attachment-action" type="button" data-attachment-capture>
+              <span class="material-symbols-rounded" aria-hidden="true">photo_camera</span>
+              <span data-attachment-capture-label>Zrób zdjęcie</span>
+            </button>
+            <button class="attachment-action attachment-action--remove" type="button" data-attachment-remove hidden>
+              <span class="material-symbols-rounded" aria-hidden="true">delete</span>
+              Usuń
+            </button>
+          </div>
+          <input class="attachment-input" type="file" accept="image/*" capture="environment" data-attachment-input hidden>
+        </div>
+      </div>
     </div>
 
     <div class="spacer-bottom"></div>
@@ -278,6 +317,6 @@
   </div>
 </div>
 
-<script type="module" src="js/main.js?v=197"></script>
+<script type="module" src="js/main.js?v=198"></script>
 </body>
 </html>

@@ -1,12 +1,25 @@
 {
   "location": "Oświęcim",
   "date": "03.12.2026",
-  "revenue": 0,
-  "cardRevenue": 0,
-  "glovoRevenue": 0,
-  "employees": {},
+  "revenue": 633,
+  "cardRevenue": 228,
+  "glovoRevenue": 250,
+  "employees": {
+    "sebastian.mąsior": "12:00,21:00"
+  },
   "products": {
-    "Bułki": 0
+    "Mięso: Duże": 1,
+    "Boczek": 1,
+    "Sałata": 1,
+    "Cebula": 1,
+    "Cheddar": 1,
+    "Frytki": 1,
+    "Bułki": 14,
+    "Torby: Małe": 1,
+    "Folia": 1,
+    "Serwetki": 1,
+    "Papier pod grilla": 1,
+    "Szmaty": 1
   },
   "attachments": {
     "meat": "database/attachments/oświęcim/03.12.2026/mieso.jpg"

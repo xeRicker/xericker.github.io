@@ -1,10 +1,10 @@
 import { apiService } from './services/api.js?v=176';
-import { analytics } from './services/analytics.js?v=5';
+import { analytics } from './services/analytics.js?v=6';
 import { listDateToIso } from './services/listDates.js';
 import { adminRender } from './ui/adminRender.js?v=185';
 import { adminProducts } from './ui/adminProducts.js?v=173';
 import { createAdminListsPage } from './ui/adminLists.js?v=173';
-import { setupPayrollCalculator } from './ui/payrollCalculator.js?v=170';
+import { setupPayrollCalculator } from './ui/payrollCalculator.js?v=171';
 import { escapeHtml, isLocalhost, renderMaterialIcon } from './utils.js';
 import { dialogService, enhanceCustomControls, refreshCustomControls } from './ui/components/customControls.js?v=176';
 import { getActiveProductCatalog, loadProductCatalog } from './services/products.js?v=163';

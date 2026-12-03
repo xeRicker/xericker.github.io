@@ -1,4 +1,4 @@
-import { calculateHours, formatDecimal, formatMoney, formatShiftRange, parseAmountInput, parseLocalDateInput } from '../utils.js';
+import { calculateHours, formatDecimal, formatMoney, formatShiftRange, parseAmountInput, parseLocalDateInput } from '../utils.js?v=2';
 import { getPayrollSchedule } from '../services/payroll.js?v=2';
 import { toIsoDate } from '../services/payments.js?v=103';
 import { listDateToIso } from '../services/listDates.js';

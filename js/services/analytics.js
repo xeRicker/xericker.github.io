@@ -1,5 +1,5 @@
 import { calculateHours } from '../utils.js';
-import { calculateCashDesk, calculateEffectiveRevenue, calculateGlovoNet } from './revenue.js';
+import { calculateCashDesk, calculateEffectiveRevenue, calculateGlovoNet } from './revenue.js?v=2';
 import { parseListDate } from './listDates.js';
 import { slugifyLocation } from './locations.js?v=168';
 

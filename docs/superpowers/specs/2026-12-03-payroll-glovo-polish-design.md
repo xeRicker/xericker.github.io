@@ -26,7 +26,7 @@ Poza zakresem:
 ## Decyzje
 
 - Prowizja jest procentem `0–100` zapisanym jako `glovoCommissionPercent` w `settings.json`; UI pokazuje `%`, a obliczenia dzielą przez 100.
-- `revenue.js` przyjmuje stawkę parametrem z domyślnym `0.3`; `analytics.processReports(reports, { glovoCommissionPercent })` przekazuje ją do wszystkich obliczeń dnia.
+- `revenue.js` przyjmuje stawkę parametrem z domyślnym `0.3`; `analytics.processReports(reports, { glovoCommissionRate })` przekazuje ją do wszystkich obliczeń dnia.
 - Po zapisie ustawień admin przelicza `processedData` z `statsData` i odświeża widok, więc nowa prowizja działa od razu.
 - Generator ładuje ustawienia i używa stawki w walidacji ujemnej gotówki; przy braku odczytu zostaje domyślne 30%, a istniejący mechanizm zgłasza błąd odczytu.
 - Kalendarz dostaje flagę `placeholder` przez `setDateMarkers`, ustawianą tylko dla pól w kalkulatorze wynagrodzeń.

@@ -7,14 +7,14 @@ import { calculateCashDesk } from './services/revenue.js?v=2';
 import { getGlovoCommissionRate, loadSettings } from './services/settings.js?v=2';
 import { escapeHtml, getFormattedDate, normalizeText, parseAmountInput } from './utils.js';
 import { setupPayrollCalculator } from './ui/payrollCalculator.js?v=171';
-import { dialogService, enhanceCustomControls, refreshCustomControls } from './ui/components/customControls.js?v=176';
+import { dialogService, enhanceCustomControls, refreshCustomControls } from './ui/components/customControls.js?v=177';
 import { getActiveProductCatalog, loadProductCatalog } from './services/products.js?v=162';
 import { getActiveEmployees, getEmployeeDisplayName, isEmployeeVisible, loadEmployeeCatalog, resolveEmployee } from './services/employees.js?v=169';
 import { getSelectableLocations, loadLocationCatalog } from './services/locations.js?v=168';
 import { buildListText } from './services/listFormatter.js';
-import { setupBurgerConfigurator } from './ui/burgerConfigurator.js?v=165';
+import { setupBurgerConfigurator } from './ui/burgerConfigurator.js?v=166';
 import { createAttachmentFields } from './ui/generatorAttachments.js?v=2';
-import { needsAdminAccess, requestAdminAccess, saveAdminAccess } from './services/adminAccess.js?v=103';
+import { needsAdminAccess, requestAdminAccess, saveAdminAccess } from './services/adminAccess.js?v=104';
 import { noticeService } from './ui/components/notice.js?v=103';
 
 let selectedLocation = null;

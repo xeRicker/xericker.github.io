@@ -19,9 +19,9 @@ import {
     toIsoDate
 } from '../services/payments.js?v=103';
 import { escapeHtml, formatMoney, renderMaterialIcon } from '../utils.js';
-import { dialogService, enhanceCustomControls } from './components/customControls.js?v=176';
+import { dialogService, enhanceCustomControls } from './components/customControls.js?v=177';
 import { noticeService } from './components/notice.js?v=103';
-import { openPaymentEditDialog } from './components/paymentEditDialog.js?v=2';
+import { openPaymentEditDialog } from './components/paymentEditDialog.js?v=3';
 import { loadSettings, normalizeSettings, saveSettings } from '../services/settings.js?v=2';
 
 function parseAmount(value) {

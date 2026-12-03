@@ -1,7 +1,7 @@
 import { apiService } from '../services/api.js?v=176';
 import { createId, loadProductCatalog, normalizeProductCatalog } from '../services/products.js?v=162';
 import { escapeHtml, normalizeText, renderMaterialIcon } from '../utils.js';
-import { dialogService, enhanceCustomControls } from './components/customControls.js?v=176';
+import { dialogService, enhanceCustomControls } from './components/customControls.js?v=177';
 import { noticeService } from './components/notice.js?v=103';
 import { cardClass } from './components/Card.js';
 

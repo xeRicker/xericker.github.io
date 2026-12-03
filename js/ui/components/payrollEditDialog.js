@@ -1,6 +1,6 @@
 import { escapeHtml, parseAmountInput, renderMaterialIcon } from '../../utils.js';
 import { normalizePayroll } from '../../services/payroll.js?v=2';
-import { dialogService, enhanceCustomControls } from './customControls.js?v=176';
+import { dialogService, enhanceCustomControls } from './customControls.js?v=177';
 
 function ensureDialogLayer() {
     let layer = document.getElementById('payrollDialogLayer');

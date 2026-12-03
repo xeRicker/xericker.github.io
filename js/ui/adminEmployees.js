@@ -3,9 +3,9 @@ import { createId } from '../services/products.js?v=162';
 import { loadEmployeeCatalog, normalizeEmployeeCatalog } from '../services/employees.js?v=169';
 import { normalizePayroll } from '../services/payroll.js?v=2';
 import { escapeHtml, formatMoney, renderMaterialIcon } from '../utils.js';
-import { dialogService, enhanceCustomControls } from './components/customControls.js?v=176';
+import { dialogService, enhanceCustomControls } from './components/customControls.js?v=177';
 import { noticeService } from './components/notice.js?v=103';
-import { openPayrollEditDialog } from './components/payrollEditDialog.js?v=2';
+import { openPayrollEditDialog } from './components/payrollEditDialog.js?v=3';
 
 function formatPayrollLabel(payroll) {
     if (!payroll.enabled) return 'Wypłata wyłączona';

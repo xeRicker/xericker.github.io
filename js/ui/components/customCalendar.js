@@ -1,6 +1,7 @@
 const pad = value => String(value).padStart(2, '0');
 const weekDays = ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So', 'Nd'];
-export function renderCalendar(container, viewDate, selectedValue, markers, onSelect, onNavigate) {
+export function renderCalendar(container, viewDate, selectedValue, markers, onSelect, onNavigate, options = {}) {
+    const { placeholder = false } = options;
     const year = viewDate.getFullYear();
     const month = viewDate.getMonth();
     const monthStart = new Date(year, month, 1);
@@ -48,6 +49,9 @@ export function renderCalendar(container, viewDate, selectedValue, markers, onSe
         if (markers[iso]) {
             item.classList.add('has-marker');
             item.insertAdjacentHTML('beforeend', `<span class="custom-calendar__marker">${formatHoursMarker(markers[iso])}</span>`);
+        } else if (placeholder) {
+            item.classList.add('has-placeholder');
+            item.insertAdjacentHTML('beforeend', '<span class="custom-calendar__marker custom-calendar__marker--empty" aria-hidden="true"></span>');
         }
         item.addEventListener('click', () => onSelect(iso));
         grid.appendChild(item);

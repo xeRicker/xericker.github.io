@@ -6,7 +6,7 @@ import { apiService } from './services/api.js?v=176';
 import { calculateCashDesk } from './services/revenue.js';
 import { getGlovoCommissionRate, loadSettings } from './services/settings.js?v=2';
 import { escapeHtml, getFormattedDate, normalizeText, parseAmountInput } from './utils.js';
-import { setupPayrollCalculator } from './ui/payrollCalculator.js?v=169';
+import { setupPayrollCalculator } from './ui/payrollCalculator.js?v=170';
 import { dialogService, enhanceCustomControls, refreshCustomControls } from './ui/components/customControls.js?v=176';
 import { getActiveProductCatalog, loadProductCatalog } from './services/products.js?v=162';
 import { getActiveEmployees, getEmployeeDisplayName, isEmployeeVisible, loadEmployeeCatalog, resolveEmployee } from './services/employees.js?v=169';

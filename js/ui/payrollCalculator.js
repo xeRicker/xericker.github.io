@@ -1,8 +1,8 @@
-import { calculateHours, formatDecimal, formatMoney, parseAmountInput, parseLocalDateInput } from '../utils.js';
+import { calculateHours, formatDecimal, formatMoney, formatShiftRange, parseAmountInput, parseLocalDateInput } from '../utils.js';
 import { getPayrollSchedule } from '../services/payroll.js?v=2';
 import { toIsoDate } from '../services/payments.js?v=103';
 import { listDateToIso } from '../services/listDates.js';
-import { enhanceCustomControls, refreshCustomControls, setDateMarkers } from './components/customControls.js?v=176';
+import { enhanceCustomControls, refreshCustomControls, setDateMarkers } from './components/customControls.js?v=177';
 
 export const DEFAULT_MONTH_HOURS = 160;
 
@@ -204,8 +204,8 @@ export function setupPayrollCalculator(config) {
 
     function syncCalendarMarkers(reports, name) {
         const markers = name ? buildEmployeeDayMarkers(reports, name) : {};
-        setDateMarkers(dateFromInput, markers);
-        setDateMarkers(dateToInput, markers);
+        setDateMarkers(dateFromInput, markers, { placeholder: true });
+        setDateMarkers(dateToInput, markers, { placeholder: true });
     }
 }
 
@@ -234,7 +234,7 @@ function buildDetailsHtml(breakdown, locationHours, totalHours, rate, showLocati
                 <div class="cell-secondary">${day.date}</div>
             </td>
             <td>${day.location}</td>
-            <td><span class="point-pill">${day.shift}</span></td>
+            <td><span class="point-pill">${formatShiftRange(day.shift)}</span></td>
             <td class="val-cell">${formatDecimal(day.hours)} h</td>
             <td class="val-cell">${formatMoney(day.amount)}</td>
         </tr>

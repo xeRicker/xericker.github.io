@@ -1,5 +1,5 @@
 import { escapeHtml, renderMaterialIcon } from '../../utils.js';
-import { buildTimeOptions, formatDateLabel, parseIsoDate, renderCalendar } from './customCalendar.js?v=1';
+import { buildTimeOptions, formatDateLabel, parseIsoDate, renderCalendar } from './customCalendar.js?v=2';
 import { closeAllControls, getActiveFloatingControl, repositionOpenControl, toggleControl } from './controlPopover.js?v=1';
 import { enhanceCustomInputs } from './inputEnhance.js?v=1';
 
@@ -39,8 +39,9 @@ export function refreshCustomControls(root = document) {
     });
 }
 
-export function setDateMarkers(input, markers = {}) {
+export function setDateMarkers(input, markers = {}, { placeholder = false } = {}) {
     input._customDateMarkers = markers;
+    input._customDatePlaceholders = placeholder;
     enhancedControls.get(input)?.update?.();
 }
 
@@ -249,6 +250,8 @@ function enhanceDateInput(input) {
             viewDate = nextDate;
             render();
             repositionOpenControl();
+        }, {
+            placeholder: Boolean(input._customDatePlaceholders)
         });
     };
 

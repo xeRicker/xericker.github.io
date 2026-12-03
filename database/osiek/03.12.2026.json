@@ -1,0 +1,19 @@
+{
+  "location": "Osiek",
+  "date": "03.12.2026",
+  "revenue": 593,
+  "cardRevenue": 472,
+  "glovoRevenue": 0,
+  "employees": {
+    "pawel.komendera": "14:00,20:00"
+  },
+  "products": {
+    "Boczek": 1,
+    "Sałata": 1,
+    "Ogórki": 2,
+    "Frytki": 1,
+    "Bułki": 0,
+    "Cebula prażona": 1,
+    "Torby: Małe": 1
+  }
+}

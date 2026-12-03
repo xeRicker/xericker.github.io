@@ -22,12 +22,16 @@ import { escapeHtml, formatMoney, renderMaterialIcon } from '../utils.js';
 import { dialogService, enhanceCustomControls } from './components/customControls.js?v=176';
 import { noticeService } from './components/notice.js?v=103';
 import { openPaymentEditDialog } from './components/paymentEditDialog.js?v=2';
-import { loadSettings, normalizeSettings, saveSettings } from '../services/settings.js?v=1';
+import { loadSettings, normalizeSettings, saveSettings } from '../services/settings.js?v=2';
 
 function parseAmount(value) {
     const normalized = String(value ?? '').replace(/\s/g, '').replace(',', '.');
     const amount = Number(normalized);
     return Number.isFinite(amount) && amount > 0 ? amount : 0;
+}
+
+function parsePercent(value) {
+    return Math.min(100, Math.max(0, parseAmount(value)));
 }
 
 function plural(count, one, few, many) {
@@ -99,6 +103,7 @@ class AdminPayments {
 
     buildTargetSettings() {
         const target = this.settings.dailyRevenueTarget;
+        const commission = this.settings.glovoCommissionPercent;
         return `
             <div class="payments-target">
                 <label class="payments-field" for="revenueTargetInput">
@@ -107,8 +112,16 @@ class AdminPayments {
                         <input id="revenueTargetInput" class="payments-target__input" inputmode="decimal" placeholder="np. 2000" value="${target ? escapeHtml(String(target).replace('.', ',')) : ''}" aria-label="Próg średniego utargu dnia w złotych">
                         <span>PLN</span>
                     </div>
+                    <small class="payments-target__hint">Używany w kafelku „Średnia” na stronie Utargi.</small>
                 </label>
-                <small class="payments-target__hint">Używany w kafelku „Średnia” na stronie Utargi.</small>
+                <label class="payments-field" for="glovoCommissionInput">
+                    <span>${renderMaterialIcon('percent')} Prowizja Glovo</span>
+                    <div class="rate-input-wrapper">
+                        <input id="glovoCommissionInput" class="payments-target__input" inputmode="decimal" placeholder="np. 30" value="${escapeHtml(String(commission).replace('.', ','))}" aria-label="Prowizja Glovo w procentach">
+                        <span>%</span>
+                    </div>
+                    <small class="payments-target__hint">Pomniejsza utarg Glovo i utarg całkowity.</small>
+                </label>
             </div>
         `;
     }
@@ -261,6 +274,11 @@ class AdminPayments {
         }
         if (event.target.id === 'revenueTargetInput') {
             this.settings.dailyRevenueTarget = parseAmount(event.target.value);
+            this.markDirty();
+            return;
+        }
+        if (event.target.id === 'glovoCommissionInput') {
+            this.settings.glovoCommissionPercent = parsePercent(event.target.value);
             this.markDirty();
         }
     }
@@ -464,8 +482,8 @@ class AdminPayments {
     }
 
     buildSaveMessage(saved) {
-        if (saved.catalog && saved.settings) return 'Zapisano opłaty i próg średniego utargu.';
-        if (saved.settings) return 'Zapisano próg średniego utargu.';
+        if (saved.catalog && saved.settings) return 'Zapisano opłaty i ustawienia.';
+        if (saved.settings) return 'Zapisano ustawienia.';
         return 'Opłaty zostały zapisane.';
     }
 }

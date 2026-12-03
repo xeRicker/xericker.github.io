@@ -4,6 +4,7 @@ import { uiShared } from './ui/shared.js?v=5';
 import { storageService } from './services/storage.js';
 import { apiService } from './services/api.js?v=176';
 import { calculateCashDesk } from './services/revenue.js';
+import { getGlovoCommissionRate, loadSettings } from './services/settings.js?v=2';
 import { escapeHtml, getFormattedDate, normalizeText, parseAmountInput } from './utils.js';
 import { setupPayrollCalculator } from './ui/payrollCalculator.js?v=169';
 import { dialogService, enhanceCustomControls, refreshCustomControls } from './ui/components/customControls.js?v=176';
@@ -26,6 +27,7 @@ let burgerConfiguratorReady = false;
 let attachmentFields = null;
 let employeeCatalog = null;
 let locationCatalog = null;
+let glovoCommissionRate = 0.3;
 let isListBusy = false;
 
 const WORKER_STATUS_VARIANTS = {
@@ -40,6 +42,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     productCatalog = getActiveProductCatalog(await loadProductCatalog());
     employeeCatalog = await loadEmployeeCatalog();
     locationCatalog = await loadLocationCatalog();
+    glovoCommissionRate = getGlovoCommissionRate(await loadSettings());
     uiShared.renderCatalogStatus(apiService.takeReadFailures());
     mainRender.renderEmployees(document.getElementById('employees'), getActiveEmployees(employeeCatalog), EMPLOYEE_COLORS, TIME_PRESETS);
     mainRender.renderProducts(document.getElementById('products'), productCatalog);
@@ -383,7 +386,7 @@ async function generateList() {
     const rev = parseAmountInput(document.getElementById('revenueInput').value);
     const card = parseAmountInput(document.getElementById('cardRevenueInput').value);
     const glovo = parseAmountInput(document.getElementById('glovoRevenueInput').value);
-    const cash = calculateCashDesk(rev, card, glovo);
+    const cash = calculateCashDesk(rev, card, glovo, glovoCommissionRate);
     const date = getFormattedDate();
 
     if(rev === 0 && !(await dialogService.confirm("Utarg wynosi 0. Kontynuować?", "Pusty utarg"))) return;

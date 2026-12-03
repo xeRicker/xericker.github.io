@@ -4,7 +4,7 @@ import { parseListDate } from './listDates.js';
 import { slugifyLocation } from './locations.js?v=168';
 
 class AnalyticsService {
-    processReports(reports) {
+    processReports(reports, { glovoCommissionRate } = {}) {
         const map = new Map();
         reports
             .filter(r => r?.date && r?.location)
@@ -32,9 +32,9 @@ class AnalyticsService {
             const revGross = r.revenue ?? r.revenueGross ?? 0;
             const card = r.cardRevenue || 0;
             const glovo = r.glovoRevenue || 0;
-            const glovoNet = calculateGlovoNet(glovo);
-            const rev = calculateEffectiveRevenue(revGross, glovo);
-            const cashDesk = Math.max(0, calculateCashDesk(revGross, card, glovo));
+            const glovoNet = calculateGlovoNet(glovo, glovoCommissionRate);
+            const rev = calculateEffectiveRevenue(revGross, glovo, glovoCommissionRate);
+            const cashDesk = Math.max(0, calculateCashDesk(revGross, card, glovo, glovoCommissionRate));
             const cash = cashDesk;
             const locationKey = this.getLocationKey(r.location);
 

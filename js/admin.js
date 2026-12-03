@@ -1,5 +1,5 @@
 import { apiService } from './services/api.js?v=176';
-import { analytics } from './services/analytics.js?v=4';
+import { analytics } from './services/analytics.js?v=5';
 import { listDateToIso } from './services/listDates.js';
 import { adminRender } from './ui/adminRender.js?v=185';
 import { adminProducts } from './ui/adminProducts.js?v=173';
@@ -11,12 +11,13 @@ import { getActiveProductCatalog, loadProductCatalog } from './services/products
 import { getEmployeeDisplayName, isEmployeeVisible, loadEmployeeCatalog, resolveEmployee } from './services/employees.js?v=169';
 import { adminEmployees } from './ui/adminEmployees.js?v=176';
 import { adminLocations } from './ui/adminLocations.js?v=177';
-import { adminPayments } from './ui/adminPayments.js?v=107';
+import { adminPayments } from './ui/adminPayments.js?v=108';
 import { adminMarketing } from './ui/adminMarketing.js?v=5';
 import { uiShared } from './ui/shared.js?v=5';
 import { createLocationResolver, loadLocationCatalog } from './services/locations.js?v=169';
 import { getPaymentViews, summarizePayments } from './services/payments.js?v=103';
 import { buildPayrollSummaries } from './services/payroll.js?v=2';
+import { getGlovoCommissionRate } from './services/settings.js?v=2';
 import { clearAdminAccess, hasValidAdminAccess, isAdminLogoutRequested, requestAdminAccess, saveAdminAccess } from './services/adminAccess.js?v=103';
 
 const DEFAULT_DATA_MONTHS = 1;
@@ -101,7 +102,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             paymentsCatalog = catalog;
             updateView();
         };
-        adminPayments.onSettingsSaved = () => updateView();
+        adminPayments.onSettingsSaved = () => {
+            processedData = processReports();
+            handleMonthChange(processedData);
+        };
         await adminPayments.init(document.getElementById('adminPaymentsPage'));
         paymentsCatalog = adminPayments.getCatalog();
         await adminMarketing.init(document.getElementById('adminMarketingPage'));
@@ -114,7 +118,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             buildSymbolIcon: (...args) => adminRender.buildSymbolIcon(...args)
         });
 
-        processedData = analytics.processReports(statsData);
+        processedData = processReports();
         adminListsPage.init();
         initUI(processedData);
         preloadOlderMonths();
@@ -137,6 +141,12 @@ function applyLocationCatalog(reports) {
 function applyStatisticsFilter(reports) {
     if (!locationResolver) return reports;
     return reports.filter(report => locationResolver.inStatistics(report.location));
+}
+
+function processReports() {
+    return analytics.processReports(statsData, {
+        glovoCommissionRate: getGlovoCommissionRate(adminPayments.getSettings())
+    });
 }
 
 function showAdminUnavailable(error) {
@@ -325,7 +335,7 @@ function applyLoadedData(data) {
     sourceData = data;
     allData = applyLocationCatalog(sourceData);
     statsData = applyStatisticsFilter(allData);
-    processedData = analytics.processReports(statsData);
+    processedData = processReports();
     currentData = [];
     currentWeeks = [];
     activeWeekKey = 'all';

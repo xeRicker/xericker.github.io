@@ -27,8 +27,8 @@
 .payment-tile.is-watch .payment-tile__value { color: var(--glovo-color); }
 .payment-tile.is-positive .payment-tile__value { color: var(--success-color); }
 
-.payments-target { margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color); }
-.payments-target .payments-field { max-width: 280px; }
+.payments-target { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-color); }
+.payments-target .payments-field { max-width: none; }
 .payments-target .payments-field > span { display: inline-flex; align-items: center; gap: 8px; }
 .payments-target .material-symbols-rounded { font-size: 12px; }
 .payments-target__hint { display: block; margin-top: 6px; color: var(--text-muted); font-size: 12px; }

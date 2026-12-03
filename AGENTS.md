@@ -2,13 +2,17 @@
 
 ## Commands
 - `node dev-server.js` — serves the site and handles local JSON `PUT` under `database/`. Without it the site opens but saves fail; check its terminal for save errors.
-- No test runner. Verify by exercising the changed flow in `index.html` / `admin.html`. For non-trivial pure logic, sanity-check with a throwaway `node -e` assert; don't add test files.
-- After any CSS change, check a mobile viewport (admin has dense grids and fixed row actions).
+- No test runner, so the TDD skill does not apply here. Verify by exercising the changed flow in `index.html` / `admin.html`. For non-trivial pure logic, sanity-check with a throwaway `node -e` assert; don't add test files.
+- After any CSS change, check the phone layout at 390 px and 440 px CSS (current iPhone widths) and the desktop layout; both surfaces must stay usable on both (dense admin grids and fixed row actions break first).
+
+## Skills
+- superpowers owns process (brainstorming → plan → execute), impeccable owns UI craft, modern-web-guidance owns platform APIs.
+- This file and `DESIGN.md` win over a skill's default taste: no font, motion or lift that `DESIGN.md` forbids.
+- Plans and specs live in `docs/superpowers/plans/` and `docs/superpowers/specs/`.
 
 ## Never
 - Native `alert/confirm/prompt` or native `select`/`date`/`time` — use `dialogService` and `enhanceCustomControls()`.
 - Bespoke messages — only `noticeService` / `dialogService` (`.notice--<info|success|danger|warning|muted|loading>`).
-- Raw hex/rgb outside `css/theme/palette.css`; derive with `color-mix()` from an existing variable.
 - A new dependency, wrapper or abstraction when something in `js/services/` or `js/ui/components/` already covers it.
 - Cards inside cards. Cards are for repeated items, tables, panels and modals only.
 - Code comments of any kind. Strip ones you find in code you touch; no separate cleanup pass.
@@ -38,19 +42,20 @@
 - The site must stay unindexed (`robots.txt` disallow, `noindex` on both pages).
 
 ## Conventions
-- Tokens only: colors from `css/theme/palette.css`, fonts via `--font-body` / `--font-heading`.
+- Tokens only: colors from `css/theme/palette.css`, fonts via `--font-body` / `--font-heading`. No raw hex/rgb/hsl outside the palette; derive tints with `color-mix()` from an existing variable.
 - `css/theme/palette.css` is the single source of token values; `DESIGN.md` describes how those tokens are used (palette, type, layout, elevation, shapes, components). It is a reference, not a checklist.
+- Browsers: Baseline widely available, no fallbacks; a newer feature ships only with feature detection and a graceful fallback.
 - Icons via `renderMaterialIcon()` with real Material Symbols ligature names; a bad name renders as overlapping text.
 - Naming: one word per concept. `location` is canonical (not "point") in new code. Catalog modules use add / rename / visibility-toggle / remove — don't mix in create/update/delete. Booleans read as assertions: `isArchived`, `hasReport`, `canEdit`.
 - Size: files ~400 lines, functions ~50, nesting ~3 levels. Split along an existing seam (never a grab-bag `utils.js`) and flatten with guard clauses. These are splitting triggers, not rewrite triggers.
 
 ## Working style
-- Before writing code: reuse an existing util/pattern → native feature → installed dependency → shortest correct one-liner. Grep real usage; don't trust memory of file layout or library APIs.
+- Before writing code: grep real usage; don't trust memory of file layout or library APIs.
 - A bug report names one symptom — grep every caller and fix the shared function once.
 - No unrequested features, options, copy or UI. Match existing patterns over parallel ones.
 - Reversible ambiguity: state the assumption in one line and proceed; list assumptions at the top of the summary.
 - Terse summaries: which files changed and why, one or two lines.
-- Update this file only when a change makes a statement here false.
+- Update this file only when a statement here is false or a new tool changes how work is done.
 
 ## Failure log
 Add one imperative line, specific to this repo, whenever you are corrected on something.

@@ -1,0 +1,28 @@
+{
+  "location": "Oświęcim",
+  "date": "05.12.2026",
+  "revenue": 864,
+  "cardRevenue": 381,
+  "glovoRevenue": 100,
+  "employees": {
+    "sebastian.mąsior": "12:00,21:00"
+  },
+  "products": {
+    "Boczek": 2,
+    "Sałata": 1,
+    "Ogórki": 1,
+    "Pomidory": 1,
+    "Frytki": 1,
+    "Bułki": 11,
+    "Cebula prażona": 1,
+    "Sriracha": 1,
+    "Sól do frytek": 1,
+    "Serwetki": 1,
+    "Odtłuszczacz": 1,
+    "Zielony papier": 1,
+    "Drobne: 1,2,5": 1
+  },
+  "attachments": {
+    "meat": "database/attachments/oświęcim/05.12.2026/mieso.jpg"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "location": "Oświęcim",
+  "date": "06.12.2026",
+  "revenue": 528,
+  "cardRevenue": 261,
+  "glovoRevenue": 74,
+  "employees": {
+    "kacper.jarnot": "14:00,21:00"
+  },
+  "products": {
+    "Mięso: Duże": 1,
+    "Boczek": 1,
+    "Sałata": 1,
+    "Ogórki": 1,
+    "Cheddar": 1,
+    "Frytki": 2,
+    "Bułki": 0,
+    "Sriracha": 1,
+    "Torby: Małe": 1,
+    "Torby: Średnie": 1,
+    "Serwetki": 1,
+    "Odtłuszczacz": 1,
+    "Drobne: 1,2,5": 1
+  },
+  "attachments": {
+    "buns": "database/attachments/oświęcim/06.12.2026/bulki.jpg",
+    "meat": "database/attachments/oświęcim/06.12.2026/mieso.jpg"
+  }
+}

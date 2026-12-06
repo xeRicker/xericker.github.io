@@ -1,0 +1,24 @@
+{
+  "location": "Osiek",
+  "date": "06.12.2026",
+  "revenue": 986,
+  "cardRevenue": 742,
+  "glovoRevenue": 0,
+  "employees": {
+    "pawel.komendera": "14:00,20:30"
+  },
+  "products": {
+    "Mięso: Duże": 1,
+    "Boczek": 1,
+    "Halloumi": 1,
+    "Frytki": 2,
+    "Stripsy": 1,
+    "Bułki": 17,
+    "Cebula prażona": 1,
+    "Torby: Małe": 1,
+    "Torby: Średnie": 1,
+    "Folia": 1,
+    "Odtłuszczacz": 1,
+    "Szmaty": 1
+  }
+}

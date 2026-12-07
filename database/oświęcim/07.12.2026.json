@@ -1,0 +1,23 @@
+{
+  "location": "Oświęcim",
+  "date": "07.12.2026",
+  "revenue": 844,
+  "cardRevenue": 528,
+  "glovoRevenue": 194,
+  "employees": {},
+  "products": {
+    "Drwal: Żurawina": 1,
+    "Boczek": 1,
+    "Sałata": 1,
+    "Ogórki": 1,
+    "Frytki": 1,
+    "Bułki": 7,
+    "Cebula prażona": 1,
+    "Sól do frytek": 1,
+    "Serwetki": 1,
+    "Rękawiczki": 1,
+    "Odtłuszczacz": 1,
+    "Drobne: 1,2,5": 1,
+    "Drobne: 10,20": 1
+  }
+}

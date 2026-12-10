@@ -1359,8 +1359,6 @@ select,
     animation: none;
 }
 
-.heatmap-cell--super::before,
-.heatmap-cell--extra::before,
 .heatmap-cell--super::after,
 .heatmap-cell--extra::after {
     animation: none;

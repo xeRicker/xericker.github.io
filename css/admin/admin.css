@@ -445,9 +445,8 @@ select:focus { border-color: var(--primary-color); }
 .payroll-reminder-wrap:empty { display: none; }
 .revenue-middle-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; margin-bottom: 20px; }
 .revenue-middle-grid:has(> .weekly-overview:empty) { display: none; }
-.revenue-bottom-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; margin-bottom: 20px; }
+.revenue-bottom-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; margin-bottom: 20px; }
 @media (max-width: 1199px) {
-    .revenue-bottom-grid { grid-template-columns: minmax(0, 1fr); }
     .summary .summary-box--placeholder,
     .weekly-grid .weekly-card--placeholder,
     #revenueTable .revenue-row-placeholder { display: none; }
@@ -518,6 +517,8 @@ select:focus { border-color: var(--primary-color); }
 .weekly-card--placeholder:hover { transform: none; border-color: var(--border-color); }
 
 .revenue-calendar-body { container-type: inline-size; }
+.revenue-calendar-body .heatmap-grid { max-width: none; }
+.revenue-calendar-body .heatmap-cell { max-height: 88px; }
 .revenue-calendar-body .heatmap-month-title { margin-bottom: 8px; font-size: 12px; }
 .revenue-calendar-body .heatmap-day-header { padding-bottom: 4px; font-size: 12px; }
 .revenue-calendar-body .heatmap-date { font-size: 20px; font-size: clamp(15px, 3.4cqi, 20px); line-height: 1; }
@@ -542,15 +543,12 @@ select:focus { border-color: var(--primary-color); }
     .revenue-middle-grid .weekly-grid { flex: 1; min-height: 0; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 1fr; }
     .revenue-middle-grid .weekly-card { gap: 4px; padding: 10px 12px; }
 
-    .revenue-bottom-grid { height: 730px; align-items: stretch; }
-    .revenue-bottom-grid > .card { height: 100%; min-height: 0; }
+    .revenue-bottom-grid { align-items: stretch; }
     .revenue-calendar-card { display: flex; flex-direction: column; }
-    .revenue-calendar-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 16px 24px 20px; }
-    .revenue-calendar-body .heatmap-months { flex: 1; min-height: 0; }
-    .revenue-calendar-body .heatmap-grid { height: 100%; grid-template-rows: auto; grid-auto-rows: 1fr; }
-    .revenue-calendar-body .heatmap-cell { aspect-ratio: auto; min-height: 0; }
+    .revenue-calendar-body { padding: 0 24px 8px; }
+    .revenue-calendar-body .heatmap-months { display: flex; flex-direction: column; }
     .revenue-bottom-grid .table-card { display: flex; flex-direction: column; }
-    .revenue-bottom-grid .table-responsive { flex: 1; min-height: 0; overflow-y: hidden; }
+    .revenue-bottom-grid .table-responsive { overflow-y: visible; }
 }
 .summary-box { background: var(--surface-color); display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: var(--radius-md); text-align: left; border: 1px solid var(--border-color); }
 .summary-box--primary {
@@ -830,13 +828,50 @@ select:focus { border-color: var(--primary-color); }
     justify-content: center;
     color: var(--text-primary);
     position: relative;
+    isolation: isolate;
     transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     cursor: pointer;
     border: 1px solid color-mix(in srgb, var(--text-primary) 8%, transparent);
+    width: 100%;
+    animation: heatmap-ignite 0.5s ease-out backwards;
+    animation-delay: calc(160ms + var(--heat, 0) * 340ms);
 }
 .heatmap-cell:hover { transform: translateY(-2px); z-index: 5; box-shadow: 0 12px 22px color-mix(in srgb, var(--bg-color) 78%, transparent); }
 .heatmap-date { font-weight: 700; font-size: 24px; }
 .heatmap-val { font-size: 12px; opacity: 0.8; }
+
+@keyframes heatmap-ignite {
+    from { opacity: 0.35; }
+    to { opacity: 1; }
+}
+
+@keyframes heatmap-ember {
+    0%, 100% { opacity: calc(0.08 + var(--heat, 0.5) * 0.1); }
+    50% { opacity: calc(0.22 + var(--heat, 0.5) * 0.5); }
+}
+
+.heatmap-cell--super::before,
+.heatmap-cell--extra::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--primary-color) 34%, transparent),
+        inset 0 0 26px color-mix(in srgb, var(--primary-color) 58%, transparent);
+    opacity: 0;
+    animation: heatmap-ember calc(5.6s - var(--heat, 0.5) * 2.4s) ease-in-out infinite;
+    animation-delay: calc(660ms + var(--heat, 0) * 340ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .heatmap-cell { animation: none; }
+    .heatmap-cell--super::before,
+    .heatmap-cell--extra::before { animation: none; opacity: 0; }
+}
+
 .heatmap-empty {
     background: var(--surface-color);
     border-style: dashed;

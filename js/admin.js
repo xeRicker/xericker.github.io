@@ -1,7 +1,7 @@
 import { apiService } from './services/api.js?v=176';
 import { analytics } from './services/analytics.js?v=6';
 import { listDateToIso } from './services/listDates.js';
-import { adminRender } from './ui/adminRender.js?v=185';
+import { adminRender } from './ui/adminRender.js?v=186';
 import { adminProducts } from './ui/adminProducts.js?v=174';
 import { createAdminListsPage } from './ui/adminLists.js?v=173';
 import { setupPayrollCalculator } from './ui/payrollCalculator.js?v=171';

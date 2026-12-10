@@ -268,6 +268,11 @@ class AdminRender {
         const daysInMonth = new Date(yearNumber, monthNumber, 0).getDate();
         const startDay = new Date(yearNumber, monthNumber - 1, 1).getDay() || 7;
         const dataMap = new Map(data.map(day => [day.dateStr, day]));
+        const monthSuffix = `.${String(month).padStart(2, '0')}.${year}`;
+        const monthMax = data.reduce((max, day) => {
+            if (!String(day.dateStr).endsWith(monthSuffix)) return max;
+            return Math.max(max, this.getMetricValue(day, options.viewMode));
+        }, 0);
         for (let offset = 1; offset < startDay; offset++) {
             grid.insertAdjacentHTML('beforeend', `<div class="heatmap-cell heatmap-empty"></div>`);
         }
@@ -293,6 +298,8 @@ class AdminRender {
             cell.classList.add(`heatmap-cell--${level}`);
             cell.dataset.heatLevel = level;
             cell.dataset.heatValue = Math.round(value);
+            const heat = monthMax > 0 ? Math.min(1, value / monthMax) : 0;
+            cell.style.setProperty('--heat', heat.toFixed(3));
 
             const workersHtml = workers.length
                 ? `<span class="heatmap-workers">${workers.slice(0, 4).map(worker => `<b>${escapeHtml(worker)}</b>`).join('')}${workers.length > 4 ? `<b class="heatmap-workers__more">+${workers.length - 4}</b>` : ''}</span>`

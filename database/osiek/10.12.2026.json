@@ -1,0 +1,26 @@
+{
+  "location": "Osiek",
+  "date": "10.12.2026",
+  "revenue": 1855,
+  "cardRevenue": 1245,
+  "glovoRevenue": 0,
+  "employees": {
+    "pawel.komendera": "14:00,20:00"
+  },
+  "products": {
+    "Drwal: Żurawina": 1,
+    "Mięso: Duże": 1,
+    "Boczek": 2,
+    "Sałata": 1,
+    "Ogórki": 3,
+    "Pomidory": 1,
+    "Majonez": 1,
+    "Frytki": 2,
+    "Bułki": 5,
+    "Zbój: Cytryna": 1,
+    "Torby: Małe": 1,
+    "Torby: Średnie": 1,
+    "Serwetki": 1,
+    "Szmaty": 1
+  }
+}

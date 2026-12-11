@@ -1,0 +1,27 @@
+{
+  "location": "Osiek",
+  "date": "11.12.2026",
+  "revenue": 1006,
+  "cardRevenue": 811,
+  "glovoRevenue": 0,
+  "employees": {
+    "kacper.jarnot": "14:00,20:30"
+  },
+  "products": {
+    "Mięso: Małe": 1,
+    "Mięso: Duże": 1,
+    "Boczek": 1,
+    "Sałata": 1,
+    "Ogórki": 1,
+    "Pomidory": 1,
+    "Cheddar": 1,
+    "Frytki": 1,
+    "Bułki": 20,
+    "Cebula prażona": 1,
+    "Sos: Ketchup": 1,
+    "Zbój: Cytryna": 1,
+    "Szmaty": 1,
+    "Worki na śmieci 120L": 1,
+    "Drobne: 10,20": 1
+  }
+}

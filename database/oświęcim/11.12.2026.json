@@ -1,0 +1,28 @@
+{
+  "location": "Oświęcim",
+  "date": "11.12.2026",
+  "revenue": 1098,
+  "cardRevenue": 873,
+  "glovoRevenue": 140,
+  "employees": {
+    "natalia.duraj": "13:00,22:00"
+  },
+  "products": {
+    "Boczek": 2,
+    "Sałata": 1,
+    "Ogórki": 1,
+    "Pomidory": 1,
+    "Jalapeno": 1,
+    "Cheddar": 1,
+    "Majonez": 1,
+    "Frytki": 3,
+    "Stripsy": 1,
+    "Bułki": 6,
+    "Sól do frytek": 1,
+    "Zbój: Czosnek": 1,
+    "Zbój: Cytryna": 1,
+    "Opakowania: Duże": 1,
+    "Drobne: 1,2,5": 1,
+    "Drobne: 10,20": 1
+  }
+}

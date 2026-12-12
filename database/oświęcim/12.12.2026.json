@@ -1,0 +1,37 @@
+{
+  "location": "Oświęcim",
+  "date": "12.12.2026",
+  "revenue": 1312,
+  "cardRevenue": 0,
+  "glovoRevenue": 98,
+  "employees": {
+    "sebastian.mąsior": "12:00,20:30"
+  },
+  "products": {
+    "Drwal: Ser": 1,
+    "Mięso: Duże": 1,
+    "Boczek": 1,
+    "Sałata": 1,
+    "Ogórki": 3,
+    "Jalapeno": 1,
+    "Majonez": 1,
+    "Frytki": 1,
+    "Stripsy": 1,
+    "Krążki": 1,
+    "Frytura": 1,
+    "Bułki": 0,
+    "Cebula prażona": 1,
+    "Sriracha": 1,
+    "Sól do frytek": 1,
+    "Saszetki: Ketchup": 1,
+    "Zbój: Pieprz": 1,
+    "Torby: Małe": 1,
+    "Opakowania: Duże": 1,
+    "Serwetki": 1,
+    "Odtłuszczacz": 1,
+    "Drobne: 10,20": 1
+  },
+  "attachments": {
+    "meat": "database/attachments/oświęcim/12.12.2026/mieso.jpg"
+  }
+}

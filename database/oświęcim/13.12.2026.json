@@ -1,0 +1,34 @@
+{
+  "location": "Oświęcim",
+  "date": "13.12.2026",
+  "revenue": 906,
+  "cardRevenue": 631,
+  "glovoRevenue": 242,
+  "employees": {
+    "kacper.jarnot": "14:00,21:00"
+  },
+  "products": {
+    "Drwal: Żurawina": 1,
+    "Mięso: Małe": 1,
+    "Mięso: Duże": 1,
+    "Boczek": 2,
+    "Sałata": 1,
+    "Ogórki": 1,
+    "Jalapeno": 1,
+    "Frytki": 1,
+    "Placki": 1,
+    "Frytura": 1,
+    "Bułki": 14,
+    "Sriracha": 1,
+    "Sól do frytek": 1,
+    "Sos: Carolina": 1,
+    "Torby: Małe": 1,
+    "Torby: Średnie": 1,
+    "Opakowania: Duże": 1,
+    "Serwetki": 1,
+    "Rękawiczki": 1
+  },
+  "attachments": {
+    "meat": "database/attachments/oświęcim/13.12.2026/mieso.jpg"
+  }
+}

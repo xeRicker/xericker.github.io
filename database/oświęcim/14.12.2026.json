@@ -1,0 +1,27 @@
+{
+  "location": "Oświęcim",
+  "date": "14.12.2026",
+  "revenue": 719,
+  "cardRevenue": 561,
+  "glovoRevenue": 0,
+  "employees": {
+    "kacper.jarnot": "14:00,21:00"
+  },
+  "products": {
+    "Boczek": 1,
+    "Sałata": 1,
+    "Ogórki": 1,
+    "Pomidory": 1,
+    "Jalapeno": 1,
+    "Cheddar": 1,
+    "Frytki": 1,
+    "Bułki": 3,
+    "Cebula prażona": 1,
+    "Saszetki: Ketchup": 1,
+    "Opakowania: Duże": 1,
+    "Rękawiczki": 1
+  },
+  "attachments": {
+    "meat": "database/attachments/oświęcim/14.12.2026/mieso.jpg"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "location": "Oświęcim",
+  "date": "15.12.2026",
+  "revenue": 675,
+  "cardRevenue": 496,
+  "glovoRevenue": 147,
+  "employees": {
+    "kacper.jarnot": "12:00,21:00"
+  },
+  "products": {
+    "Mięso: Duże": 1,
+    "Boczek": 1,
+    "Sałata": 1,
+    "Ogórki": 1,
+    "Jalapeno": 1,
+    "Frytki": 1,
+    "Bułki": 5,
+    "Sos: Czosnek": 1,
+    "Torby: Małe": 1,
+    "Opakowania: Duże": 1,
+    "Rękawiczki": 1
+  }
+}

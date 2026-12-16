@@ -1,0 +1,29 @@
+{
+  "location": "Oświęcim",
+  "date": "16.12.2026",
+  "revenue": 800,
+  "cardRevenue": 426,
+  "glovoRevenue": 277,
+  "employees": {
+    "natalia.duraj": "12:00,21:00"
+  },
+  "products": {
+    "Mięso: Duże": 1,
+    "Boczek": 2,
+    "Sałata": 1,
+    "Ogórki": 1,
+    "Pomidory": 1,
+    "Jalapeno": 1,
+    "Cheddar": 1,
+    "Halloumi": 1,
+    "Bułki": 9,
+    "Torby: Małe": 1,
+    "Torby: Średnie": 1,
+    "Opakowania: Małe": 1,
+    "Opakowania: Duże": 1,
+    "Folia": 1,
+    "Zielony papier": 1,
+    "Worki na śmieci 120L": 1,
+    "Drobne: 1,2,5": 1
+  }
+}

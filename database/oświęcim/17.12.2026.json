@@ -1,0 +1,35 @@
+{
+  "location": "Oświęcim",
+  "date": "17.12.2026",
+  "revenue": 984,
+  "cardRevenue": 59,
+  "glovoRevenue": 533,
+  "employees": {
+    "kacper.jarnot": "12:00,14:30",
+    "natalia.duraj": "14:00,21:30"
+  },
+  "products": {
+    "Drwal: Ser": 1,
+    "Mięso: Małe": 1,
+    "Boczek": 1,
+    "Sałata": 1,
+    "Ogórki": 1,
+    "Pomidory": 1,
+    "Cebula": 1,
+    "Jalapeno": 1,
+    "Frytki": 1,
+    "Stripsy": 1,
+    "Bułki": 10,
+    "Torby: Małe": 1,
+    "Torby: Średnie": 1,
+    "Opakowania: Duże": 1,
+    "Folia": 1,
+    "Serwetki": 1,
+    "Szmaty": 1,
+    "Zielony papier": 1,
+    "Worki na śmieci 120L": 1
+  },
+  "attachments": {
+    "meat": "database/attachments/oświęcim/17.12.2026/mieso.jpg"
+  }
+}

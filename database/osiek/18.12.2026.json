@@ -1,0 +1,23 @@
+{
+  "location": "Osiek",
+  "date": "18.12.2026",
+  "revenue": 942,
+  "cardRevenue": 816,
+  "glovoRevenue": 0,
+  "employees": {
+    "pawel.komendera": "14:00,20:30"
+  },
+  "products": {
+    "Mięso: Duże": 1,
+    "Boczek": 2,
+    "Sałata": 1,
+    "Ogórki": 1,
+    "Majonez": 1,
+    "Frytki": 2,
+    "Bułki": 15,
+    "Przyprawa do grilla": 1,
+    "Zbój: Pieprz": 1,
+    "Szmaty": 1,
+    "Zielony papier": 1
+  }
+}

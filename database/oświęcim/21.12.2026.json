@@ -1,0 +1,28 @@
+{
+  "location": "Oświęcim",
+  "date": "21.12.2026",
+  "revenue": 995,
+  "cardRevenue": 516,
+  "glovoRevenue": 331,
+  "employees": {
+    "sebastian.mąsior": "12:00,21:00"
+  },
+  "products": {
+    "Drwal: Żurawina": 1,
+    "Boczek": 2,
+    "Sałata": 1,
+    "Ogórki": 2,
+    "Pomidory": 1,
+    "Halloumi": 1,
+    "Frytki": 2,
+    "Stripsy": 1,
+    "Bułki": 6,
+    "Sriracha": 1,
+    "Saszetki: Ketchup": 1,
+    "Torby: Małe": 1,
+    "Opakowania: Duże": 1,
+    "Serwetki": 1,
+    "Zielony papier": 1,
+    "Drobne: 1,2,5": 1
+  }
+}

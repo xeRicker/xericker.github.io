@@ -1,0 +1,35 @@
+{
+  "location": "Osiek",
+  "date": "23.12.2026",
+  "revenue": 950,
+  "cardRevenue": 567,
+  "glovoRevenue": 0,
+  "employees": {
+    "pawel.komendera": "14:00,20:00"
+  },
+  "products": {
+    "Drwal: Ser": 1,
+    "Mięso: Duże": 1,
+    "Boczek": 1,
+    "Sałata": 1,
+    "Ogórki": 1,
+    "Pomidory": 1,
+    "Cebula": 1,
+    "Cheddar": 1,
+    "Halloumi": 1,
+    "Stripsy": 1,
+    "Krążki": 1,
+    "Placki": 1,
+    "Bułki": 0,
+    "Cebula prażona": 1,
+    "Torby: Małe": 1,
+    "Torby: Średnie": 1,
+    "Opakowania: Małe": 1,
+    "Opakowania: Duże": 1,
+    "Serwetki": 1,
+    "Rękawiczki": 1,
+    "Papier pod grilla": 1,
+    "Szmaty": 1,
+    "Zielony papier": 1
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "location": "Oświęcim",
+  "date": "28.12.2026",
+  "revenue": 936,
+  "cardRevenue": 616,
+  "glovoRevenue": 134,
+  "employees": {
+    "kacper.jarnot": "12:00,21:00"
+  },
+  "products": {
+    "Mięso: Duże": 1,
+    "Boczek": 1,
+    "Sałata": 1,
+    "Ogórki": 2,
+    "Pomidory": 1,
+    "Cebula": 1,
+    "Frytki": 1,
+    "Placki": 1,
+    "Bułki": 8,
+    "Cebula prażona": 1,
+    "Sos: Czosnek": 1,
+    "Torby: Małe": 1,
+    "Torby: Średnie": 1,
+    "Opakowania: Małe": 1,
+    "Opakowania: Duże": 1,
+    "Folia": 1,
+    "Serwetki": 1,
+    "Rękawiczki": 1,
+    "Szmaty": 1,
+    "Drobne: 10,20": 1
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "location": "Osiek",
+  "date": "28.12.2026",
+  "revenue": 836,
+  "cardRevenue": 665,
+  "glovoRevenue": 0,
+  "employees": {
+    "sebastian.mąsior": "14:00,19:00"
+  },
+  "products": {
+    "Mięso: Duże": 1,
+    "Boczek": 1,
+    "Sałata": 1,
+    "Ogórki": 3,
+    "Pomidory": 1,
+    "Cebula": 1,
+    "Jalapeno": 1,
+    "Majonez": 1,
+    "Bułki": 45,
+    "Cebula prażona": 1,
+    "Sos: Ketchup": 1,
+    "Saszetki: Ketchup": 1,
+    "Torby: Małe": 1,
+    "Torby: Średnie": 1,
+    "Opakowania: Duże": 1,
+    "Papier pod grilla": 1,
+    "Odtłuszczacz": 1,
+    "Szmaty": 1,
+    "Zielony papier": 1,
+    "Worki na śmieci 120L": 1,
+    "Drobne: 1,2,5": 1,
+    "Drobne: 10,20": 1,
+    "Długopis": 1,
+    "Pisak": 1
+  },
+  "attachments": {
+    "meat": "database/attachments/osiek/28.12.2026/mieso.jpg"
+  }
+}

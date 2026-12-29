@@ -1,0 +1,17 @@
+{
+  "location": "Osiek",
+  "date": "29.12.2026",
+  "revenue": 1350,
+  "cardRevenue": 714,
+  "glovoRevenue": 0,
+  "employees": {},
+  "products": {
+    "Mięso: Duże": 1,
+    "Boczek": 2,
+    "Sałata": 1,
+    "Ogórki": 2,
+    "Frytki": 1,
+    "Krążki": 1,
+    "Bułki": 20
+  }
+}

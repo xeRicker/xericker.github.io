@@ -1,0 +1,13 @@
+{
+  "location": "Oświęcim",
+  "date": "30.12.2026",
+  "revenue": 1284,
+  "cardRevenue": 770,
+  "glovoRevenue": 94,
+  "employees": {
+    "sebastian.mąsior": "14:00,20:30"
+  },
+  "products": {
+    "Bułki": 0
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "location": "Oświęcim",
+  "date": "31.12.2026",
+  "revenue": 2100,
+  "cardRevenue": 200,
+  "glovoRevenue": 0,
+  "employees": {
+    "sebastian.mąsior": "12:00,17:00",
+    "kacper.jarnot": "12:00,17:00"
+  },
+  "products": {
+    "Drwal: Ser": 1,
+    "Mięso: Duże": 1,
+    "Boczek": 1,
+    "Sałata": 1,
+    "Ogórki": 4,
+    "Pomidory": 1,
+    "Cebula": 1,
+    "Cheddar": 1,
+    "Halloumi": 1,
+    "Majonez": 1,
+    "Frytki": 2,
+    "Stripsy": 1,
+    "Krążki": 1,
+    "Bułki": 0,
+    "Cebula prażona": 1,
+    "Sos: Ketchup": 1,
+    "Drobne: 1,2,5": 1,
+    "Drobne: 10,20": 1
+  }
+}
